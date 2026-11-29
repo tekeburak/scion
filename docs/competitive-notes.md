@@ -7,6 +7,35 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-11-29
+
+Same method as 2026-11-28 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits and tags). "Last 24 h" means commits dated 2026-11-28
+06:00 UTC or later. This branch is stacked on the 2026-11-28 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-28 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 957 / 96 → 926 / 94 | 2026-11-22 | none | Search reports fewer stars again (1,014 on 11-27); recorded as reported. Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 324 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 166 / 24 → 168 / 24 | 2026-10-27 | none | Quiet; no tag. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-26 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-27 | none | Still at `v0.1.2`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 | none on the default branch | Pushed today, but the default branch ends at the 11-27 merge (parallel tree and commit reads in its git gateway's upload path); the push went to another branch. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars. Two
+repositories named `scion` with 8 and 10 stars are phone device trees, not source control.
+
+### What it means for Scion
+
+- **A quiet day:** no commit, tag or README change on any tracked default branch. No issue filed
+  this run.
+- **Still blocking: our CI.** Every PR based on `main` fails `cargo-deny` on advisories in
+  `Cargo.lock` (see 2026-11-28), so none of the notes PRs since 2026-10-27 has merged and this
+  branch stacks a fourth day. #305 is open; `url` probably needs to be added to it. Owner's call.
+
 ## 2026-11-28
 
 Same method as 2026-11-27 (repository search for stars, forks and last push; anonymous shallow
