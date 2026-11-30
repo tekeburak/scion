@@ -7,6 +7,71 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-11-30
+
+Same method as 2026-11-29 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits, tags and READMEs). "Last 24 h" means commits dated
+2026-11-29 06:00 UTC or later. This branch is stacked on the 2026-11-29 notes, which are not on
+`main` yet.
+
+| Repository | Stars / forks (11-29 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 926 / 94 → 929 / 94 | 2026-11-22 | none | Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 324 / 29 → 326 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 168 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-29 | 1 commit | Soak tooling only: its log classifier accepts a `Caused by` header and a blank line. Still at `v0.1.0`. Its `docs/benchmarks.md` (read today for the weekly table) publishes **50 concurrent sparse checkouts** of one directory through one local daemon against three git clone modes: 9.3–22.1× faster cold, server CPU 0.09 s against git's 18–29 s, 0.91 MiB sent against 289–800 MiB; and a stated miss: 1.7× slower than a git mirror clone when warm (per-process start-up). |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-27 | none | Still at `v0.1.2`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 (05:13 UTC) | none | Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars (the
+8- and 10-star `scion` repositories are still phone device trees).
+
+### What it means for Scion
+
+- **Checkout fan-out is measured elsewhere, not here.** The post's load is CI checkouts, many at
+  once; Scion's benchmarks time one checkout at a time (`docs/BENCHMARKS.md`, `bench-real`), so
+  there is no number for what N simultaneous sparse checkouts cost the server. This run's issue
+  proposes one `bench-real` row for it, measured directly against `scion-server` now, so Phase 4's
+  cache tier has a baseline to beat.
+- **Still blocking: our CI.** `cargo-deny` fails on `main` (two unmaintained-crate advisories
+  remain after #305, a `deny.toml` policy choice), so no notes PR has merged since 2026-10-26 and
+  this branch stacks a fifth day. Owner's call.
+
+### Weekly: ahead / behind (2026-11-30)
+
+From each README and docs as stated today; ✓ stated, – absent or stated as not done, ? not
+stated. Scion's column is from its own README and `docs/ROADMAP.md` on `main` (unchanged since
+2026-10-26). Three projects join the table: `veil` (RKKatakam), `gion` (baz-scm, a client for
+git forges, not a server) and `stigenai` (the former `OpenCSGs/scion`). `graft (Y)` is
+`yuchenZhangTG/graft`, `graft (T)` is `TheDancingDeveloper-org/graft`; `kianaaa19` is dropped
+(quiet since 2026-10-18, 0 stars).
+
+| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | stigenai | veil | graft (T) | graft (Y) | feder-cr | gion |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ jj-style | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ batched | ✓ | ✓ server-side merge | ✓ | – client only |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files | ✓ Postgres or SQLite + files | ✓ SQLite or Postgres + S3 | ✓ Postgres + S3 | ? | ✓ SQLite + S3 | ✓ SQLite or Postgres + object store | – |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ? | ✓ | – |
+| Daemon / cache tier | – (Phase 4) | ✓ | ✓ | ✓ (+ read-only NFS mount, exp.) | ✓ daemon + regional cache | ? | ✓ node | ✓ daemon + FUSE | ✓ | – |
+| Git import | ✓ | ✓ | ? | ✓ | ✓ | – no git interop | ✓ | ? | ✓ shadow mode | n/a (reads git) |
+| Git gateway | – non-goal | – | – | – | ✓ | – | – export only | – | ? | n/a |
+| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ? | ✓ access file, tickets, TLS | ✓ tokens, OIDC, GitHub, ACLs | ✓ passkeys, per-folder | ✓ tokens | ? | ✓ per-agent tokens | ✓ forge token |
+| Web UI | ✓ | ? | ✓ | – | ✓ browse | ✓ | ? | ✓ | ? | – |
+| HTTP API | ✓ | ? | ✓ | – | ? | ? | ? | ? | ? | – |
+| MCP | ✓ | ? | ? | – | ✓ | ? | ✓ (+ LSP) | ? | ? | ? |
+| Benchmark | ✓ single checkouts | ✓ | ✓ | ✓ 50 concurrent checkouts | ✓ vs git + a peer | ✓ cluster | ✓ | claim only | ✓ | ✓ |
+| Release | – (Phase 9) | – | – | ✓ v0.1.0, signed | ✓ v0.1.12, image | – | ✓ v0.1.2, image | – | ✓ v0.4.2 | ✓ v0.7.0 |
+
+**Ahead:** web UI, HTTP API and MCP together on Postgres + S3 with GitHub sign-in and
+directory ACLs; one project (stigenai) now states nearly the same set (minus a documented HTTP
+API) and adds a daemon, a regional cache, a git gateway and releases, so this lead is no longer
+unique. **Behind:** no daemon/cache tier (seven of nine others), no tagged release (six of nine),
+and no concurrent-checkout number. The largest gap is still that `main` has not moved in five
+weeks: every item above needs a merged PR first.
+
 ## 2026-11-29
 
 Same method as 2026-11-28 (repository search for stars, forks and last push; anonymous shallow
