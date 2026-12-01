@@ -7,6 +7,40 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-01
+
+Same method as 2026-11-30 (repository search for stars, forks and last push; per-repository API
+calls are still refused, so commits and tags come from anonymous shallow clones under the
+scratchpad). "Last 24 h" means commits dated 2026-11-30 06:00 UTC or later. This branch is
+stacked on the 2026-11-30 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-30 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 929 / 94 → 930 / 94 | 2026-11-22 | none | Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 326 / 29 → 327 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 168 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-29 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-30 | 10 commits, **tag `v0.1.3`** | Release 0.1.3 adds **server-side content search**: a Search RPC scanned on the server (walk bounded by entries visited, oversized blobs skipped from the frame header), a `grep` CLI command, a JSON API route and an MCP search tool. Also: revoked tokens are now refused on reads as well as writes. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 | none | Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars beyond
+those already listed (projects of 12–30 stars about agent version control turned up again, but
+their READMEs do not mention Scion or the post, so they stay out).
+
+### What it means for Scion
+
+- **Content search on the server is now shipped by a second project** (after the one that has
+  it in its MCP tools). Scion already has the idea filed as #298 (search file contents at a
+  changeset, MCP tool first, Phase 11 area), so no new issue; the released shape above (one
+  server-side scan, a bound on entries visited, a CLI command, an API route and an MCP tool from
+  the same RPC) is the one #298 describes, which supports doing it as one PR.
+- **Still blocking: our CI.** `cargo-deny` still fails on `main` (run of 2026-11-30 19:44 UTC:
+  RUSTSEC-2026-0391, -0398, -0403 among the advisories; #305 with the fixed releases is open),
+  so no notes PR has merged since 2026-10-26 and this branch stacks a sixth day. Owner's call.
+
 ## 2026-11-30
 
 Same method as 2026-11-29 (repository search for stars, forks and last push; anonymous shallow
