@@ -7,6 +7,37 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-03
+
+Same method as 2026-12-02 (repository search for stars, forks and last push; commits and tags
+from anonymous shallow clones under the scratchpad). "Last 24 h" means commits dated
+2026-12-02 06:00 UTC or later. This branch is stacked on the 2026-12-02 notes, which are not on
+`main` yet.
+
+| Repository | Stars / forks (12-02 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 933 / 94 → 935 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 327 / 29 → 328 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 169 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none on `main` | The push went to side branches; `main` last moved 2026-11-29. Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 33 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-30 | none | Still at `v0.1.3`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-03 | none on `main` | The push went to side branches; `main` last moved 2026-11-27. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-11-20 matching the searches: none.
+
+### What it means for Scion
+
+- **Another quiet day**: no commit on a default branch, no release and no README change in any
+  listed project, so no new presentation idea this run.
+- **Still blocking: our CI.** `main` has failed `cargo-deny` since 2026-11-25 (six advisories
+  in the zstd and pulldown-cmark crates; the open deps PR #305 takes the fixed releases), and
+  since 2026-12-02 03:35 UTC no job has been picked up by a runner: the 2026-12-02 scheduled
+  `main` run was cancelled after 24 hours in the queue, and #328's run is still queued. This
+  branch stacks an eighth day. Owner's call.
+
 ## 2026-12-02
 
 Same method as 2026-12-01 (repository search for stars, forks and last push; per-repository API
