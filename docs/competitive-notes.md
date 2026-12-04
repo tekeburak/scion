@@ -7,6 +7,38 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-04
+
+Same method as 2026-12-03 (repository search for stars, forks and last push; commits and tags
+from anonymous shallow clones under the scratchpad). "Last 24 h" means commits dated
+2026-12-03 06:00 UTC or later. This branch is stacked on the 2026-12-03 notes, which are not on
+`main` yet.
+
+| Repository | Stars / forks (12-03 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 935 / 95 → 936 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 328 / 29 → 331 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 169 / 24 → 171 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Last push (03:01 UTC) predates the window. Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 33 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-04 | 1 commit | Token scopes: a wildcard "land on any line" grant for operator, oversight and service tokens. Still at `v0.1.3`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-03 | none | Last push predates the window. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches with 5 or more stars: none
+beyond those already listed.
+
+### What it means for Scion
+
+- **Nothing to act on**: one small permission change in one project (a wildcard land grant for
+  service tokens). Scion's ACLs are per repository and server refs are only `main` and
+  `release/*`, so a per-line wildcard has no counterpart to add; no issue this run.
+- **Still blocking: our CI.** No runner has picked up a job since 2026-12-02 03:35 UTC: #328's
+  and #329's runs were cancelled after 24 hours in the queue, and the 2026-12-03 scheduled
+  `main` run is still queued. `cargo-deny` on `main` stays red until #305 merges. This branch
+  stacks a ninth day. Owner's call.
+
 ## 2026-12-03
 
 Same method as 2026-12-02 (repository search for stars, forks and last push; commits and tags
