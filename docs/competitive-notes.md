@@ -7,6 +7,38 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-05
+
+Same method as 2026-12-04 for stars, forks and last push (repository search). Per-repository
+API reads were refused to this session today, so commit and tag counts come only from the
+one new repository's anonymous shallow clone. This branch is stacked on the 2026-12-04 notes,
+which are not on `main` yet.
+
+| Repository | Stars / forks (12-04 → today) | Last push | Noted |
+|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 936 / 95 → 938 / 95 | 2026-11-22 | Quiet. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 331 / 29 → 332 / 29 | 2026-10-16 | Quiet. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | Quiet. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | Quiet since the last run. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 30 / 2 → 31 / 2 | 2026-11-24 | Quiet. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 24 / 0, 33 / 4 (unchanged) | 11-05, 11-16 | Quiet. |
+| `TheDancingDeveloper-org/graft`, [stigenai/scion](https://github.com/stigenai/scion), `kianaaa19/scionhub`, `yumaitau/yuma-agent-git` | 0 / 0 | 12-04, 12-03, 10-18, 11-27 | No change in stars. |
+| **new:** [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-04 | Rust, GPL-3.0 (nothing copied), created 2026-12-03, about 50 PRs in two days. First screen: a full-width social image, the name, a bold four-word tagline with a project domain, a two-sentence description with the inspiration link, then **Benchmarks** directly: one SVG bar chart against git (import, full clone, one-file commit, one-directory clone at 1,000 and 10,000 files), two bars for the tool (in memory and durable), and a paragraph that states where it is slower than git and why. The chart generator is committed; methodology and raw numbers live in `benchmarks/README.md`. "Why" comes after the chart. |
+
+No other repository created after 2026-11-25 matching the searches.
+
+### What it means for Scion
+
+- **Presentation lesson: state the losing number next to the winning ones.** The newcomer's
+  chart paragraph says plainly where it is slower than git and gives the reason. Scion's
+  benchmark section is already generated from `docs/bench-real.csv`; a one-line "where Scion
+  is slower, and why" under that chart would follow the same honesty without copying anything.
+  Candidate for a README PR once CI runs again; not done today.
+- **Still blocking: our CI.** No runner has picked up a job since 2026-12-02 03:35 UTC. The
+  2026-12-04 PR run (#330) and the 2026-12-04 scheduled `main` run are still "Queued" after more
+  than 24 hours. `cargo-deny` on `main` stays red until #305 merges. This branch stacks a tenth
+  day. Owner's call.
+
 ## 2026-12-04
 
 Same method as 2026-12-03 (repository search for stars, forks and last push; commits and tags
