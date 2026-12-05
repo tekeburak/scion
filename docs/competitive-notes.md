@@ -39,6 +39,35 @@ No other repository created after 2026-11-25 matching the searches.
   than 24 hours. `cargo-deny` on `main` stays red until #305 merges. This branch stacks a tenth
   day. Owner's call.
 
+### 2026-12-05, second run (06:30 UTC)
+
+Repository search answered; per-repository API reads stayed refused, so commits and tags come
+from anonymous shallow clones under the scratchpad. Window: since the first run (01:40 UTC).
+Stars unchanged except `feder-cr/git-ai` (938 → 939); the CSV's row for today is updated and
+Scion's own row, missing from the first run, is added.
+
+| Repository | Since the first run | Noted |
+|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 9 PRs (#52–#60), no tag | **Successor of [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion)**: its second commit renames that project, and the description is the same; the old repository has not moved since 2026-10-27. Since the first run it planned and started its daemon phase: a client protocol bump, `status` and `update` commands (update refuses before writing when local edits collide), a **node daemon** that is a bounded proxy on a private Unix socket which the CLI uses when present, and a **change journal** in the daemon that watches working copies so status and commit cost what changed instead of a tree walk. It also drafted specs for git ingestion and **git export** as a separate delivery phase. Earlier in the 24 h window: a segment object store (a batch of objects written as one frame and flushed once) made the default, which took its durable import from about four times slower than git to faster than git; a concurrent-commits benchmark scenario; a Linux workstation run. GPL-3.0: nothing copied. |
+| All other tracked repositories | none | Quiet. |
+
+No new repository created after 2026-10-13 with 5 or more stars beyond those already listed.
+
+#### What it means for Scion
+
+- **A packed object store answered the same slow row we have.** Scion's cold import is 8.4×
+  git because each blob is one object-store `PUT` (`docs/BENCHMARKS.md`); #168 already asks the
+  owner to decide how blob presence and storage change, so no new issue. The data point for
+  that decision: writing a batch as one append-only object moved the other project's durable
+  import past git. Packing keeps invariant 9 (append-only) but changes the object layout the
+  architecture describes, so it stays the owner's call.
+- **Daemon and file watcher**: Scion's Phase 4 is planned and deliberately waits for more than
+  one machine to serve; the other project is now ahead on this row. No issue: an idea that
+  reorders the roadmap is not a one-PR step.
+- **Concurrent-commits benchmark**: covered by the open #317 and #325.
+- **CI still blocked**: #331's jobs have been "Queued" since 01:40 UTC, #330's since
+  2026-12-04 06:20 UTC, `main`'s scheduled run since 2026-12-04 15:21 UTC.
+
 ## 2026-12-04
 
 Same method as 2026-12-03 (repository search for stars, forks and last push; commits and tags
