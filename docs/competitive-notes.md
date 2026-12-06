@@ -7,6 +7,48 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-06
+
+Same method as 2026-12-05: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous shallow or blobless clones under the
+scratchpad. "Last 24 h" means commits dated 2026-12-05 06:00 UTC or later. This branch is
+stacked on the 2026-12-05 notes, which are not on `main` yet. Sunday: no weekly table.
+
+| Repository | Stars / forks (12-05 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 939 / 95 → 942 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 332 / 29 → 335 / 29 | 2026-10-16 | none | Quiet. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood` (below). |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Last commit 2026-11-29 (soak classifier); about 380 commits since 2026-10-26, nearly all tests, runbooks and CI hygiene. Only tag still `v0.1.0` (2026-11-01). |
+| `kianaaa19/scionhub` | 0 / 0 | 2026-10-18 | none | Dormant. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-06 | ~33 PRs (#61–#96), no tag | Three of its roadmap phases closed in one day. **Daemon**: a node store that fetches each object from the server once, bounded in two generations, snapshots to boot a daemon from a file; status and commit benchmarked through it. **Git import**: a branch's first-parent history into a ref, resumable, with an author map, reading git through the git binary. **Git export**: a ref's history written as git history through `git fast-import`, the id map kept in **git notes**, an export that continues where the last one stopped, benchmarked. Hardening: a daemon socket trusted only in a user-owned directory, checkouts never written outside the working copy, bounded object fetches. GPL-3.0: nothing copied. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 | 2026-12-06 | 1 | One-way git → project import command. Tag `pre-git-removal` only. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-12-05 | 1 | CI timeout raise only. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-04 | none | Since 2026-11-21 (not covered day by day here): tags `v0.1.2` and `v0.1.3`; a server-side **revert of a land in one call**; a content **search RPC** with a CLI `grep` and an MCP tool; `status --upstream` naming the lands that touched your paths since your base; the token denylist checked on reads too. AGPL-3.0: nothing copied. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [stigenai/scion](https://github.com/stigenai/scion) | 24 / 0, 33 / 4, 0 / 0 | 11-05, 11-16, 12-03 | none | Quiet. |
+
+New repositories created after 2026-10-13 with 5 or more stars: none beyond those listed (two
+`Scion-Project/*` hits are Android device kernels, unrelated).
+
+### What it means for Scion
+
+- **Git export is the row where we are now behind with no plan.** Scion imports git (Phase 6)
+  but the FAQ says "There is no export back to git", and two public implementations now have a
+  way back (one a git gateway, one a fast-import export with the id map in git notes). An
+  export is the exit path a team asks about before trying a new VCS, and it lets existing git
+  CI keep running against `main`. Filed as #332: an operator command that
+  writes a ref's first-parent changesets as git history, keeping the id map on the git side so
+  no table or changeset field is added (invariants 4 and 7 untouched).
+- **Server-side revert and content search**: both already ours on paper — Phase 5.10 (revert)
+  and #298 (search, MCP first). No new issue.
+- **"Lands that touched my paths since my base"**: close to #212 (`scn watch`) and #278
+  (`land --dry-run`); not filed separately.
+- **Daemon tier**: the other project now has a working daemon with snapshot boot; ours is
+  Phase 4, planned. No issue (reordering phases is not a one-PR step).
+- **CI is still the blocker.** #331's run has been "Queued" since 2026-12-05 06:22 UTC and
+  `main`'s scheduled run since 2026-12-05 15:56 UTC; the last job a runner finished was on
+  2026-12-01/02. The daily notes PRs since 2026-11-08 are stacked and unmerged. Owner's call.
+
 ## 2026-12-05
 
 Same method as 2026-12-04 for stars, forks and last push (repository search). Per-repository
