@@ -7,6 +7,79 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-07
+
+Same method as 2026-12-06: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from an anonymous blobless clone under the scratchpad.
+"Last 24 h" means commits dated 2026-12-06 06:00 UTC or later. This branch is stacked on the
+2026-12-06 notes, which are not on `main` yet. Monday: weekly table below.
+
+| Repository | Stars / forks (12-06 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 942 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 335 / 29 → 342 / 30 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Still at `v0.1.0`. |
+| `kianaaa19/scionhub` | 0 / 0 | 2026-10-18 | none | Dormant. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-07 | 22 commits (#97–#119), **tag `v0.2.2`** | First release, with two more roadmap phases closed. **Packages**: a reproducible release tarball, `.deb` and `.rpm` with systemd units, a macOS disk image with launchd plists, third-party license notices in every package, a check that installs a package on a clean system, build attestations, a static-vs-glibc benchmark at release time, and `docs/install.md` (Debian, Fedora, tarball, macOS, WSL, running as a service); the client also on crates.io. **An agent skill**: a `SKILL.md` that teaches a coding agent the CLI's working loop, a command reference and a recovery guide whose every recovery is performed in tests, the commands' output pinned by tests, `gw skill print` / `gw skill install` (writes the skill into the project's agent-skills directory from the binary, no Node needed), a CI check on the skill's layout, and an evaluation harness of agent tasks with check scripts. Also: a checkout whose paths collide on a case-insensitive filesystem is refused. README still states import is about four times slower than git. GPL-3.0: nothing copied. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 | 2026-12-06 | none | The 2026-12-06 push (git import command) was already noted. |
+| `yumaitau/yuma-agent-git`, `TheDancingDeveloper-org/graft`, [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 12-05, 12-04, 12-03 | none | Quiet. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 24 / 0, 33 / 4 | 11-05, 11-16 | none | Quiet. |
+
+New repositories created after 2026-10-13 with 5 or more stars: none beyond those listed.
+
+### What it means for Scion
+
+- **An agent skill is the row we have no plan for.** Scion serves agents through `scion-mcp`
+  and `scn --json` (Phase 11), but nothing tells an agent *how to work* with `scn`: the loop
+  (clone a directory, edit, commit, land, what to do on a refused land or a conflict). The
+  other project now ships that as a skill file the binary can install, with every recovery it
+  describes exercised in tests. A skill costs an agent no server and no token, which MCP does.
+  Filed as #334: one PR that adds a skill file for `scn` and a test that every
+  command it names exists (no new crate, RPC or table).
+- **Packaging**: the other project now releases `.deb`, `.rpm` and a macOS image; Scion's
+  Phase 9 plans tarballs, an install script and a server image, and #281 already asks for
+  provenance attestations. Native packages are not on the roadmap; noted, no issue (the
+  roadmap does not call for them).
+- **Case-colliding paths refused at checkout**: worth checking in `scn` once CI runs again;
+  not filed (one idea per run).
+- **CI is still the blocker.** #333's run finished on 2026-12-06 with `cargo-deny` red
+  (RUSTSEC-2026-0391, -0398, -0403, -0410, -0414 among others: zstd, pulldown-cmark and a wasm
+  allocator) and `fmt + clippy + test` red; the job log also shows the pinned musl toolchain
+  "not installed" on the runner. #305 (the dependency bump) is red too. No notes PR has merged
+  since 2026-10-26 and this branch stacks a twelfth day; the earlier unstacked notes PRs
+  (#273–#316) each still carry their own day's section. Owner's call.
+
+### Weekly: ahead / behind (2026-12-07)
+
+From each README and docs as stated today; ✓ stated, – absent or stated as not done, ? not
+stated. Scion's column is from its own README and `docs/ROADMAP.md` on `main` (unchanged since
+2026-10-26). `graftwood` replaces `tinyhumansai`, which it renamed. `graft (Y)` is
+`yuchenZhangTG/graft`, `graft (T)` is `TheDancingDeveloper-org/graft`.
+
+| Feature | Scion | CarterT27 | graftwood | bnsd55 | stigenai | veil | graft (T) | graft (Y) | feder-cr | gion |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ jj-style | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ rebase + swap | ✓ | ✓ | ✓ batched | ✓ (+ revert) | ✓ | ✓ | – client only |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ files + SQLite | ✓ Postgres or SQLite + files | ✓ SQLite or Postgres + S3 | ✓ Postgres + S3 | ? | ✓ SQLite + S3 | ✓ | – |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ? | ✓ | – |
+| Daemon / cache tier | – (Phase 4) | ✓ | ✓ daemon + cache, fs watcher | ✓ | ✓ | ? | ✓ node | ✓ daemon + FUSE | ✓ | – |
+| Git import | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (new) | ✓ | ? | ✓ | n/a |
+| Git gateway / export | – (#332) | – | ✓ export | – | ✓ gateway | – | ✓ export | – | ? | n/a |
+| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ✓ access control | ✓ | ✓ tokens, OIDC, ACLs | ✓ passkeys | ✓ scoped tokens | ? | ✓ | ✓ forge token |
+| Web UI | ✓ | ? | ✓ | – | ✓ | ✓ | ? | ✓ | ? | – |
+| HTTP API | ✓ | ? | ✓ | – | ? | ? | ? | ? | ? | – |
+| MCP / agent skill | ✓ MCP | ? | ✓ skill (no MCP) | – | ✓ MCP | ? | ✓ MCP | ? | ? | ? |
+| Benchmark | ✓ single checkouts | ✓ | ✓ vs git, chart | ✓ 50 concurrent | ✓ | ✓ | ✓ | claim only | ✓ | ✓ |
+| Release | – (Phase 9) | – | ✓ v0.2.2, deb/rpm/dmg | ✓ v0.1.0 | ✓ v0.1.12 | – | ✓ v0.1.3 | – | ✓ v0.4.2 | ✓ v0.7.0 |
+
+**Ahead:** web UI, HTTP API and MCP together on Postgres + S3 with GitHub sign-in and directory
+ACLs; graftwood now matches web UI and HTTP API (on SQLite) and stigenai matches most of it.
+**Behind:** daemon/cache tier (8 of 9 others), a tagged release (7 of 9; one now ships native
+packages), git export (3 of 9), an agent skill (1). Change since 2026-11-30: graftwood went from
+none of daemon, export, release and skill to all four in one week. The blocker is the same as
+last week: `main` has not moved in six weeks because CI is red.
+
 ## 2026-12-06
 
 Same method as 2026-12-05: repository search for stars, forks and last push (per-repository API
