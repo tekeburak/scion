@@ -7,6 +7,33 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-08
+
+Same method as 2026-12-07: repository search for stars, forks and last push, commits and tags
+from an anonymous blobless clone under the scratchpad. "Last 24 h" means commits dated
+2026-12-07 06:00 UTC or later. This branch is stacked on the 2026-12-07 notes, which are not on
+`main` yet. Tuesday: no weekly table.
+
+| Repository | Stars / forks (12-07 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 942 / 95 → 943 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 342 / 30 → 346 / 30 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 → 172 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-07 | 5 PRs (#101, #121–#124), no new tag | Specs, not code: a written **release retrospective** for `v0.2.2` kept in the repository ("what it showed"), a drafted hosting spec (identity, protected refs, events) and a network-tiers spec. GPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-08 | none on the default branch | Push to another branch; still `v0.1.12`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-06 … 10-18 | none | Quiet. |
+
+New repositories created after 2026-12-01 that name the post: none beyond those listed.
+
+### What it means for Scion
+
+- **A release retrospective as a document** is a presentation technique worth keeping in
+  mind for Scion's first tagged release (Phase 9): what the release measured and what it
+  showed, linked from the changelog. Nothing to do before a release exists.
+- **CI is still the blocker**, unchanged since 2026-10-27: `cargo-deny` advisories fail on
+  `main` and on every PR, so no notes PR has merged since 2026-10-26 and this branch stacks a
+  thirteenth day. Owner's call (#305 or a `deny.toml` decision).
+
 ## 2026-12-07
 
 Same method as 2026-12-06: repository search for stars, forks and last push (per-repository API
