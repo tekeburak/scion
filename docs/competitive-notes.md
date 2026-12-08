@@ -34,6 +34,21 @@ New repositories created after 2026-12-01 that name the post: none beyond those 
   `main` and on every PR, so no notes PR has merged since 2026-10-26 and this branch stacks a
   thirteenth day. Owner's call (#305 or a `deny.toml` decision).
 
+### 2026-12-08, second run (06:20 UTC)
+
+Same method, window since the first run (04:40 UTC). Stars and forks are unchanged for every
+tracked repository; `competitive-stars.csv` gets no new rows. No new tag anywhere.
+
+- [graftwood/graftwood](https://github.com/graftwood/graftwood): three PRs (#125–#127): the
+  hosting spec adds sign-in with an SSH key, two dependencies move past an advisory and a yank,
+  and publishing to crates.io leaves the release workflow. GPL-3.0: nothing copied.
+- [stigenai/scion](https://github.com/stigenai/scion): three merged PRs (#27, #37, #39):
+  configuration paths made absolute, lifecycle work, and bounded waits. Still `v0.1.12`.
+- Everyone else: quiet. No new repository naming the post since the first run.
+
+**For Scion:** nothing new to file. The other project clearing an advisory the same day it
+appeared is the contrast worth noting: Scion's `cargo-deny` has been red since 2026-10-27.
+
 ## 2026-12-07
 
 Same method as 2026-12-06: repository search for stars, forks and last push (per-repository API
