@@ -7,6 +7,44 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-09
+
+Same method as 2026-12-08: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous blobless clones under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-08 06:20 UTC). This branch is stacked
+on the 2026-12-08 notes, which are not on `main` yet. Wednesday: no weekly table.
+
+| Repository | Stars / forks (12-08 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-09 | 10 PRs (#131–#140), **tag `v0.2.3`** | A whole roadmap phase in one night: **a regional cache tier** that daemons read objects through, the server reachable over https with certificate checks, Unix-socket listeners that refuse remote clients by default, load shedding with an explicit "nothing processed" reply, a recorded upstream at clone, and paths that leave the working copy refused in every checkout. GPL-3.0: nothing copied. |
+| **new:** [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion) | 6 / 0 | 2026-12-08 | ~15 perf commits (256 since 2026-12-05), tag `v0.1.0` | Rust, std only, no license file yet. Server-side commit, rebase and land; any object store (directory, S3, Postgres). README leads with a **"Against the bar"** table: each number the post reports, next to its own measurement and git's on the same workload, then a **"Where git wins"** list. Claims include thousands of lands/s on one hot ref, `is_ancestor` / merge-base in microseconds over **1,000,000 changesets on 10,000,000 files**, store reads per change at three history depths, a per-tier cache hit rate, and a live edge deployment with a server-rendered UI. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 → 32 / 2 | 2026-12-06 | none | README states 207 landings/s on a cluster of up to 12 machines (2026-11-20/21). |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 172 / 24 → 174 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion), [feder-cr/git-ai](https://github.com/feder-cr/git-ai), [bnsd55/openscion](https://github.com/bnsd55/openscion), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 346 / 30, 943 / 95, 30 / 5, 24 / 0, 33 / 4 (unchanged) | 10-16, 11-22, 12-03, 11-05, 11-16 | none | Quiet. |
+| [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | 0 / 0 | 12-08, 12-04, 12-05, 10-18 | none | Quiet. |
+
+New repositories created after 2026-10-13 with 5 or more stars: `nanocodexyz/nanoversion`
+(above). The `Scion-Project/*` repositories that the search returns (10, 8, 4 stars) are a
+phone-OS project with the same word in its name, not source control; not tracked.
+
+### What it means for Scion
+
+- **A table against the post's own numbers** is the strongest presentation in the field now:
+  one row per number the post reports, the project's measurement beside it, git's beside that,
+  and a separate list of where git still wins. Scion's `docs/BENCHMARKS.md` compares with git
+  row by row but not with the post's bar; worth adopting when Phase 10.12 writes the
+  "Performance bar" section. Not filed (one idea per run).
+- **Deep-history ancestry is measured elsewhere, not here.** Invariant 1 is Scion's core claim,
+  yet nothing measures ancestry beyond the bench-real slice. Filed as #337: one ignored test
+  that times `is_ancestor` and merge-base and counts store reads at 10^3 to 10^6 changesets on
+  the memory stores, asserting the reads grow at most logarithmically.
+- **The daemon/cache tier gap widened**: graftwood now ships a regional cache between daemons
+  and the server, as the reference design has. Scion's Phase 4 covers it; no new idea.
+- **CI is still the blocker.** `cargo-deny` has been red on `main` since 2026-10-27
+  (RUSTSEC-2026-0391, -0398, -0403, -0410, -0414, -0433, -0457 on the 2026-12-08 run), #305
+  is red too, and no notes PR has merged since 2026-10-26; this branch stacks a fourteenth day.
+  Owner's call.
+
 ## 2026-12-08
 
 Same method as 2026-12-07: repository search for stars, forks and last push, commits and tags
