@@ -7,329 +7,593 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
-## 2026-10-26
+## 2026-12-09
 
-The GitHub API answered this session again (repository search; READMEs of repositories outside
-this one stayed refused, so the three new projects below were read from anonymous shallow
-clones under the scratchpad, README first screen only). A search for repositories about Scion
-or source control, sorted by last update, found three projects these notes had not listed.
-Stars are from the search API today; `competitive-stars.csv` gets today's rows.
+Same method as 2026-12-08: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous blobless clones under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-08 06:20 UTC). This branch is stacked
+on the 2026-12-08 notes, which are not on `main` yet. Wednesday: no weekly table.
 
-| Repository | Stars (2026-10-24 → today) | Noted |
-|---|---|---|
-| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 980 → 987 | Still the most-starred; topics now include `scion`. |
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 237 → 245 | Pushed on 2026-10-25. |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 113 → 119 | Pushed on 2026-10-25; 13 open issues. |
-| [OpenCSGs/scion](https://github.com/OpenCSGs/scion), [rizaust/open-scion](https://github.com/rizaust/open-scion), [adrianchifor/scn](https://github.com/adrianchifor/scn), `kianaaa19/scionhub` | 3, 3, 1, 0 (unchanged) | Only `OpenCSGs/scion` was pushed since the last run. |
-| `TheDancingDeveloper-org/graft` | 0 | Pushed today; AGPL-3.0, so nothing is copied from it. |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | not read | Missing from search results today although `git ls-remote` still reaches it. |
-| **new:** [hermes98761234/sgit](https://github.com/hermes98761234/sgit) | 0 | Go, MIT, created 2026-10-14. Scion-style client and server layered over git on the server. First screen: one sentence, the link to Anthropic's post, then a **Features** list with a bold lead word per bullet. Eight topics, `scion-style` among them. |
-| **new:** [yumaitau/yuma-agent-git](https://github.com/yumaitau/yuma-agent-git) | 0 | TypeScript on one hosted edge platform, created 2026-10-14, 72 open issues. First screen: a bold one-line tagline, the inspiration sentence with the post's link, a **Why** section, then numbered "core principles" restating the post. |
-| **new:** `MeroZemory/scion-clone` | 0 | A `docs/` directory only; no code yet. |
+| Repository | Stars / forks (12-08 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-09 | 10 PRs (#131–#140), **tag `v0.2.3`** | A whole roadmap phase in one night: **a regional cache tier** that daemons read objects through, the server reachable over https with certificate checks, Unix-socket listeners that refuse remote clients by default, load shedding with an explicit "nothing processed" reply, a recorded upstream at clone, and paths that leave the working copy refused in every checkout. GPL-3.0: nothing copied. |
+| **new:** [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion) | 6 / 0 | 2026-12-08 | ~15 perf commits (256 since 2026-12-05), tag `v0.1.0` | Rust, std only, no license file yet. Server-side commit, rebase and land; any object store (directory, S3, Postgres). README leads with a **"Against the bar"** table: each number the post reports, next to its own measurement and git's on the same workload, then a **"Where git wins"** list. Claims include thousands of lands/s on one hot ref, `is_ancestor` / merge-base in microseconds over **1,000,000 changesets on 10,000,000 files**, store reads per change at three history depths, a per-tier cache hit rate, and a live edge deployment with a server-rendered UI. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 → 32 / 2 | 2026-12-06 | none | README states 207 landings/s on a cluster of up to 12 machines (2026-11-20/21). |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 172 / 24 → 174 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion), [feder-cr/git-ai](https://github.com/feder-cr/git-ai), [bnsd55/openscion](https://github.com/bnsd55/openscion), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 346 / 30, 943 / 95, 30 / 5, 24 / 0, 33 / 4 (unchanged) | 10-16, 11-22, 12-03, 11-05, 11-16 | none | Quiet. |
+| [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | 0 / 0 | 12-08, 12-04, 12-05, 10-18 | none | Quiet. |
 
-Also seen, not a project: a Chinese-language explainer repository about the post (no code).
+New repositories created after 2026-10-13 with 5 or more stars: `nanocodexyz/nanoversion`
+(above). The `Scion-Project/*` repositories that the search returns (10, 8, 4 stars) are a
+phone-OS project with the same word in its name, not source control; not tracked.
 
 ### What it means for Scion
 
-- **Bold lead words in the feature list.** One new project opens every feature bullet with a
-  bolded term, the same technique Scion's "What works today" list already uses; no change.
-- **A "Why" section right after the tagline** is on both new READMEs' first screen, as on
-  Scion's ("Why Scion"); the order the rules set already matches.
-- **Topics.** Two projects carry `scion` as a topic; Scion's topics (`source-control`,
-  `monorepo`, `coding-agents`, …) do not, and adding a topic is a repository setting, not a file;
-  left to the owner, noted only.
+- **A table against the post's own numbers** is the strongest presentation in the field now:
+  one row per number the post reports, the project's measurement beside it, git's beside that,
+  and a separate list of where git still wins. Scion's `docs/BENCHMARKS.md` compares with git
+  row by row but not with the post's bar; worth adopting when Phase 10.12 writes the
+  "Performance bar" section. Not filed (one idea per run).
+- **Deep-history ancestry is measured elsewhere, not here.** Invariant 1 is Scion's core claim,
+  yet nothing measures ancestry beyond the bench-real slice. Filed as #337: one ignored test
+  that times `is_ancestor` and merge-base and counts store reads at 10^3 to 10^6 changesets on
+  the memory stores, asserting the reads grow at most logarithmically.
+- **The daemon/cache tier gap widened**: graftwood now ships a regional cache between daemons
+  and the server, as the reference design has. Scion's Phase 4 covers it; no new idea.
+- **CI is still the blocker.** `cargo-deny` has been red on `main` since 2026-10-27
+  (RUSTSEC-2026-0391, -0398, -0403, -0410, -0414, -0433, -0457 on the 2026-12-08 run), #305
+  is red too, and no notes PR has merged since 2026-10-26; this branch stacks a fourteenth day.
+  Owner's call.
 
-### 2026-10-26, second run (03:30 UTC)
+## 2026-12-08
 
-Repository search answered; per-repository API calls stayed refused, so commits and tags come
-from anonymous shallow clones under the scratchpad (subjects only) and features from each
-README as the project states them. Window: since the 2026-10-25 later reading.
+Same method as 2026-12-07: repository search for stars, forks and last push, commits and tags
+from an anonymous blobless clone under the scratchpad. "Last 24 h" means commits dated
+2026-12-07 06:00 UTC or later. This branch is stacked on the 2026-12-07 notes, which are not on
+`main` yet. Tuesday: no weekly table.
 
-| Repository | Stars / forks | Since the last reading | Noted |
-|---|---|---|---|
-| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 3 | 33 commits, no tag | Back in search under this name (the earlier `open-scion` spelling). Tests and docs hardening again: a cache refuses tickets no key signed, an empty auth token refused everywhere, a `gc --dry-run`, archive restore in bounded transactions, every measured number names its run and commit, the writable mount leaves the default build. |
-| [OpenCSGs/scion](https://github.com/OpenCSGs/scion) | 3 / 0 | 2 commits, **tag `v0.1.11`** | Release 0.1.11 is **a git gateway** (`git clone`, `fetch`, `push` against the server). README already offers an install script (systemd/launchd), a one-container Docker image on SQLite + local directory, and a Postgres + S3 production image. |
-| `TheDancingDeveloper-org/graft` | 0 | ~30 commits, **tag `v0.1.0`** (first release) | `graft serve --dev`, a zero-config dev server that prints the clone command; a local in-process mode; clone by URL; named servers with `graft login`; one binary for serve/node/mirror; one-line MCP registration for three agent clients; a published bench chart. AGPL-3.0: nothing copied. |
-| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 988 / 97 | none (tags up to `v0.4.0`) | Quiet since 2026-10-23. |
-| [CarterT27/scion](https://github.com/CarterT27/scion), [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion), [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 245, 119, 0 | none | Quiet; no tags. |
+| Repository | Stars / forks (12-07 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 942 / 95 → 943 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 342 / 30 → 346 / 30 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 → 172 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-07 | 5 PRs (#101, #121–#124), no new tag | Specs, not code: a written **release retrospective** for `v0.2.2` kept in the repository ("what it showed"), a drafted hosting spec (identity, protected refs, events) and a network-tiers spec. GPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-08 | none on the default branch | Push to another branch; still `v0.1.12`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-06 … 10-18 | none | Quiet. |
 
-No new repository created after 2026-10-13 reached 5 stars (the largest newcomer has 2).
+New repositories created after 2026-12-01 that name the post: none beyond those listed.
 
-**Direction.** Packaging is where the field moved this week: two projects tagged releases with
-binaries and images, and three offer a first try with no external services (a dev server, one
-container on a single-file store, or an install script). One added a git gateway, which stays a
-Scion non-goal (git wire protocol). Issue #265 proposes the one gap worth a step: a dev server
-on the memory stores so a first try needs no Docker.
+### What it means for Scion
 
-**The post itself.** The post now lives at `/research/redesigning-source-control` (the old
-`/engineering/` address answers with a permanent redirect; the link above follows it). Its note
-"Updated October 15" adds credit to Sapling/Mononoke for techniques Scion uses; Scion's README
-already lists them under "Prior art". Two points of the post that the table below does not
-cover, recorded for later runs: tools that run on the source-control API alone, its example
-being automated bisect and revert after a post-merge test failure (one project above states a
-test-after-land, bisect-and-revert tool), and the statement that the system is not offered
-publicly, so every project here, Scion included, is an independent reading of it.
+- **A release retrospective as a document** is a presentation technique worth keeping in
+  mind for Scion's first tagged release (Phase 9): what the release measured and what it
+  showed, linked from the changelog. Nothing to do before a release exists.
+- **CI is still the blocker**, unchanged since 2026-10-27: `cargo-deny` advisories fail on
+  `main` and on every PR, so no notes PR has merged since 2026-10-26 and this branch stacks a
+  thirteenth day. Owner's call (#305 or a `deny.toml` decision).
 
-### Weekly: ahead / behind (2026-10-26)
+### 2026-12-08, second run (06:20 UTC)
+
+Same method, window since the first run (04:40 UTC). Stars and forks are unchanged for every
+tracked repository; `competitive-stars.csv` gets no new rows. No new tag anywhere.
+
+- [graftwood/graftwood](https://github.com/graftwood/graftwood): three PRs (#125–#127): the
+  hosting spec adds sign-in with an SSH key, two dependencies move past an advisory and a yank,
+  and publishing to crates.io leaves the release workflow. GPL-3.0: nothing copied.
+- [stigenai/scion](https://github.com/stigenai/scion): three merged PRs (#27, #37, #39):
+  configuration paths made absolute, lifecycle work, and bounded waits. Still `v0.1.12`.
+- Everyone else: quiet. No new repository naming the post since the first run.
+
+**For Scion:** nothing new to file. The other project clearing an advisory the same day it
+appeared is the contrast worth noting: Scion's `cargo-deny` has been red since 2026-10-27.
+
+## 2026-12-07
+
+Same method as 2026-12-06: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from an anonymous blobless clone under the scratchpad.
+"Last 24 h" means commits dated 2026-12-06 06:00 UTC or later. This branch is stacked on the
+2026-12-06 notes, which are not on `main` yet. Monday: weekly table below.
+
+| Repository | Stars / forks (12-06 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 942 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 335 / 29 → 342 / 30 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Still at `v0.1.0`. |
+| `kianaaa19/scionhub` | 0 / 0 | 2026-10-18 | none | Dormant. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-07 | 22 commits (#97–#119), **tag `v0.2.2`** | First release, with two more roadmap phases closed. **Packages**: a reproducible release tarball, `.deb` and `.rpm` with systemd units, a macOS disk image with launchd plists, third-party license notices in every package, a check that installs a package on a clean system, build attestations, a static-vs-glibc benchmark at release time, and `docs/install.md` (Debian, Fedora, tarball, macOS, WSL, running as a service); the client also on crates.io. **An agent skill**: a `SKILL.md` that teaches a coding agent the CLI's working loop, a command reference and a recovery guide whose every recovery is performed in tests, the commands' output pinned by tests, `gw skill print` / `gw skill install` (writes the skill into the project's agent-skills directory from the binary, no Node needed), a CI check on the skill's layout, and an evaluation harness of agent tasks with check scripts. Also: a checkout whose paths collide on a case-insensitive filesystem is refused. README still states import is about four times slower than git. GPL-3.0: nothing copied. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 | 2026-12-06 | none | The 2026-12-06 push (git import command) was already noted. |
+| `yumaitau/yuma-agent-git`, `TheDancingDeveloper-org/graft`, [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 12-05, 12-04, 12-03 | none | Quiet. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 24 / 0, 33 / 4 | 11-05, 11-16 | none | Quiet. |
+
+New repositories created after 2026-10-13 with 5 or more stars: none beyond those listed.
+
+### What it means for Scion
+
+- **An agent skill is the row we have no plan for.** Scion serves agents through `scion-mcp`
+  and `scn --json` (Phase 11), but nothing tells an agent *how to work* with `scn`: the loop
+  (clone a directory, edit, commit, land, what to do on a refused land or a conflict). The
+  other project now ships that as a skill file the binary can install, with every recovery it
+  describes exercised in tests. A skill costs an agent no server and no token, which MCP does.
+  Filed as #334: one PR that adds a skill file for `scn` and a test that every
+  command it names exists (no new crate, RPC or table).
+- **Packaging**: the other project now releases `.deb`, `.rpm` and a macOS image; Scion's
+  Phase 9 plans tarballs, an install script and a server image, and #281 already asks for
+  provenance attestations. Native packages are not on the roadmap; noted, no issue (the
+  roadmap does not call for them).
+- **Case-colliding paths refused at checkout**: worth checking in `scn` once CI runs again;
+  not filed (one idea per run).
+- **CI is still the blocker.** #333's run finished on 2026-12-06 with `cargo-deny` red
+  (RUSTSEC-2026-0391, -0398, -0403, -0410, -0414 among others: zstd, pulldown-cmark and a wasm
+  allocator) and `fmt + clippy + test` red; the job log also shows the pinned musl toolchain
+  "not installed" on the runner. #305 (the dependency bump) is red too. No notes PR has merged
+  since 2026-10-26 and this branch stacks a twelfth day; the earlier unstacked notes PRs
+  (#273–#316) each still carry their own day's section. Owner's call.
+
+### Weekly: ahead / behind (2026-12-07)
 
 From each README and docs as stated today; ✓ stated, – absent or stated as not done, ? not
-stated. Scion's column is from its own README and `docs/ROADMAP.md`.
+stated. Scion's column is from its own README and `docs/ROADMAP.md` on `main` (unchanged since
+2026-10-26). `graftwood` replaces `tinyhumansai`, which it renamed. `graft (Y)` is
+`yuchenZhangTG/graft`, `graft (T)` is `TheDancingDeveloper-org/graft`.
 
-| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | kianaaa19 | OpenCSGs | graft | feder-cr |
-|---|---|---|---|---|---|---|---|---|
-| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files (memory reference) | ✓ SQLite + files (Postgres exp.) | ✓ SQLite | ✓ SQLite or Postgres + S3 | ? | ✓ SQLite or Postgres + object store |
-| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ✓ |
-| Daemon / cache tier | – (Phase 4) | ✓ | ✓ | ✓ | – | ✓ | ✓ node | ✓ |
-| Git import | ✓ | ✓ | ? | ✓ | ? | ? | ✓ | ✓ shadow mode |
-| Git gateway | – non-goal | – | – | – | – | ✓ v0.1.11 | – export only | ? |
-| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ? | ✓ tokens, tickets | ✓ passwords, tokens | ✓ tokens, OIDC/GitHub | ✓ tokens | ✓ per-agent tokens |
-| Web UI | ✓ | ? | ✓ | ? | ✓ | ? | ? | ? |
-| HTTP API | ✓ | ? | ✓ | ? | ✓ | ? | ? | ? |
-| MCP | ✓ | ? | ? | ? | – | ? | ✓ (+ LSP) | ? |
-| Benchmark | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ |
-| Release | – (Phase 9) | – | – workflow only | – | – | ✓ v0.1.11, image | ✓ v0.1.0 | ✓ v0.4.0 |
+| Feature | Scion | CarterT27 | graftwood | bnsd55 | stigenai | veil | graft (T) | graft (Y) | feder-cr | gion |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ jj-style | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ rebase + swap | ✓ | ✓ | ✓ batched | ✓ (+ revert) | ✓ | ✓ | – client only |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ files + SQLite | ✓ Postgres or SQLite + files | ✓ SQLite or Postgres + S3 | ✓ Postgres + S3 | ? | ✓ SQLite + S3 | ✓ | – |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ? | ✓ | – |
+| Daemon / cache tier | – (Phase 4) | ✓ | ✓ daemon + cache, fs watcher | ✓ | ✓ | ? | ✓ node | ✓ daemon + FUSE | ✓ | – |
+| Git import | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (new) | ✓ | ? | ✓ | n/a |
+| Git gateway / export | – (#332) | – | ✓ export | – | ✓ gateway | – | ✓ export | – | ? | n/a |
+| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ✓ access control | ✓ | ✓ tokens, OIDC, ACLs | ✓ passkeys | ✓ scoped tokens | ? | ✓ | ✓ forge token |
+| Web UI | ✓ | ? | ✓ | – | ✓ | ✓ | ? | ✓ | ? | – |
+| HTTP API | ✓ | ? | ✓ | – | ? | ? | ? | ? | ? | – |
+| MCP / agent skill | ✓ MCP | ? | ✓ skill (no MCP) | – | ✓ MCP | ? | ✓ MCP | ? | ? | ? |
+| Benchmark | ✓ single checkouts | ✓ | ✓ vs git, chart | ✓ 50 concurrent | ✓ | ✓ | ✓ | claim only | ✓ | ✓ |
+| Release | – (Phase 9) | – | ✓ v0.2.2, deb/rpm/dmg | ✓ v0.1.0 | ✓ v0.1.12 | – | ✓ v0.1.3 | – | ✓ v0.4.2 | ✓ v0.7.0 |
 
-**Ahead:** the full agent surface (web UI, HTTP API and MCP together) with GitHub sign-in and
-directory ACLs on a Postgres + S3 store; no other project states all three plus that store.
-**Behind:** no daemon/cache tier yet (Phase 4, planned; five projects state one), no tagged
-release or image (Phase 9 in progress; three projects ship one), and the heaviest first try
-(compose stack) — #265.
+**Ahead:** web UI, HTTP API and MCP together on Postgres + S3 with GitHub sign-in and directory
+ACLs; graftwood now matches web UI and HTTP API (on SQLite) and stigenai matches most of it.
+**Behind:** daemon/cache tier (8 of 9 others), a tagged release (7 of 9; one now ships native
+packages), git export (3 of 9), an agent skill (1). Change since 2026-11-30: graftwood went from
+none of daemon, export, release and skill to all four in one week. The blocker is the same as
+last week: `main` has not moved in six weeks because CI is red.
 
-## 2026-10-25
+## 2026-12-06
 
-The GitHub API refused this session (search and every repository outside this one), so no
-star counts, no topics and no search for new projects; `competitive-stars.csv` gets no row
-today. Commits come from anonymous shallow clones under the scratchpad, read as commit
-subjects only, for everything since the later reading of 2026-10-24.
+Same method as 2026-12-05: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous shallow or blobless clones under the
+scratchpad. "Last 24 h" means commits dated 2026-12-05 06:00 UTC or later. This branch is
+stacked on the 2026-12-05 notes, which are not on `main` yet. Sunday: no weekly table.
 
-| Repository | Since the last run | Noted |
+| Repository | Stars / forks (12-05 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 939 / 95 → 942 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 332 / 29 → 335 / 29 | 2026-10-16 | none | Quiet. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | none | Superseded by `graftwood/graftwood` (below). |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Last commit 2026-11-29 (soak classifier); about 380 commits since 2026-10-26, nearly all tests, runbooks and CI hygiene. Only tag still `v0.1.0` (2026-11-01). |
+| `kianaaa19/scionhub` | 0 / 0 | 2026-10-18 | none | Dormant. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-06 | ~33 PRs (#61–#96), no tag | Three of its roadmap phases closed in one day. **Daemon**: a node store that fetches each object from the server once, bounded in two generations, snapshots to boot a daemon from a file; status and commit benchmarked through it. **Git import**: a branch's first-parent history into a ref, resumable, with an author map, reading git through the git binary. **Git export**: a ref's history written as git history through `git fast-import`, the id map kept in **git notes**, an export that continues where the last one stopped, benchmarked. Hardening: a daemon socket trusted only in a user-owned directory, checkouts never written outside the working copy, bounded object fetches. GPL-3.0: nothing copied. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 31 / 2 | 2026-12-06 | 1 | One-way git → project import command. Tag `pre-git-removal` only. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-12-05 | 1 | CI timeout raise only. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-04 | none | Since 2026-11-21 (not covered day by day here): tags `v0.1.2` and `v0.1.3`; a server-side **revert of a land in one call**; a content **search RPC** with a CLI `grep` and an MCP tool; `status --upstream` naming the lands that touched your paths since your base; the token denylist checked on reads too. AGPL-3.0: nothing copied. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [stigenai/scion](https://github.com/stigenai/scion) | 24 / 0, 33 / 4, 0 / 0 | 11-05, 11-16, 12-03 | none | Quiet. |
+
+New repositories created after 2026-10-13 with 5 or more stars: none beyond those listed (two
+`Scion-Project/*` hits are Android device kernels, unrelated).
+
+### What it means for Scion
+
+- **Git export is the row where we are now behind with no plan.** Scion imports git (Phase 6)
+  but the FAQ says "There is no export back to git", and two public implementations now have a
+  way back (one a git gateway, one a fast-import export with the id map in git notes). An
+  export is the exit path a team asks about before trying a new VCS, and it lets existing git
+  CI keep running against `main`. Filed as #332: an operator command that
+  writes a ref's first-parent changesets as git history, keeping the id map on the git side so
+  no table or changeset field is added (invariants 4 and 7 untouched).
+- **Server-side revert and content search**: both already ours on paper — Phase 5.10 (revert)
+  and #298 (search, MCP first). No new issue.
+- **"Lands that touched my paths since my base"**: close to #212 (`scn watch`) and #278
+  (`land --dry-run`); not filed separately.
+- **Daemon tier**: the other project now has a working daemon with snapshot boot; ours is
+  Phase 4, planned. No issue (reordering phases is not a one-PR step).
+- **CI is still the blocker.** #331's run has been "Queued" since 2026-12-05 06:22 UTC and
+  `main`'s scheduled run since 2026-12-05 15:56 UTC; the last job a runner finished was on
+  2026-12-01/02. The daily notes PRs since 2026-11-08 are stacked and unmerged. Owner's call.
+
+## 2026-12-05
+
+Same method as 2026-12-04 for stars, forks and last push (repository search). Per-repository
+API reads were refused to this session today, so commit and tag counts come only from the
+one new repository's anonymous shallow clone. This branch is stacked on the 2026-12-04 notes,
+which are not on `main` yet.
+
+| Repository | Stars / forks (12-04 → today) | Last push | Noted |
+|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 936 / 95 → 938 / 95 | 2026-11-22 | Quiet. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 331 / 29 → 332 / 29 | 2026-10-16 | Quiet. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 171 / 24 | 2026-10-27 | Quiet. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | Quiet since the last run. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 30 / 2 → 31 / 2 | 2026-11-24 | Quiet. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 24 / 0, 33 / 4 (unchanged) | 11-05, 11-16 | Quiet. |
+| `TheDancingDeveloper-org/graft`, [stigenai/scion](https://github.com/stigenai/scion), `kianaaa19/scionhub`, `yumaitau/yuma-agent-git` | 0 / 0 | 12-04, 12-03, 10-18, 11-27 | No change in stars. |
+| **new:** [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-04 | Rust, GPL-3.0 (nothing copied), created 2026-12-03, about 50 PRs in two days. First screen: a full-width social image, the name, a bold four-word tagline with a project domain, a two-sentence description with the inspiration link, then **Benchmarks** directly: one SVG bar chart against git (import, full clone, one-file commit, one-directory clone at 1,000 and 10,000 files), two bars for the tool (in memory and durable), and a paragraph that states where it is slower than git and why. The chart generator is committed; methodology and raw numbers live in `benchmarks/README.md`. "Why" comes after the chart. |
+
+No other repository created after 2026-11-25 matching the searches.
+
+### What it means for Scion
+
+- **Presentation lesson: state the losing number next to the winning ones.** The newcomer's
+  chart paragraph says plainly where it is slower than git and gives the reason. Scion's
+  benchmark section is already generated from `docs/bench-real.csv`; a one-line "where Scion
+  is slower, and why" under that chart would follow the same honesty without copying anything.
+  Candidate for a README PR once CI runs again; not done today.
+- **Still blocking: our CI.** No runner has picked up a job since 2026-12-02 03:35 UTC. The
+  2026-12-04 PR run (#330) and the 2026-12-04 scheduled `main` run are still "Queued" after more
+  than 24 hours. `cargo-deny` on `main` stays red until #305 merges. This branch stacks a tenth
+  day. Owner's call.
+
+### 2026-12-05, second run (06:30 UTC)
+
+Repository search answered; per-repository API reads stayed refused, so commits and tags come
+from anonymous shallow clones under the scratchpad. Window: since the first run (01:40 UTC).
+Stars unchanged except `feder-cr/git-ai` (938 → 939); the CSV's row for today is updated and
+Scion's own row, missing from the first run, is added.
+
+| Repository | Since the first run | Noted |
 |---|---|---|
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 13 commits | Mostly tests and CI hygiene (every action at one version, service containers pinned by digest), plus documentation passes that close gaps an operator walk-through found, and a "published envelope" of capacity numbers tied to one CI run id. Its "Try it" README section was corrected to walk the repository it names. |
-| `TheDancingDeveloper-org/graft` | 12 commits | Trial write-ups on real repositories, ignore files honoured by its client, a status fix for resolved conflicts. |
-| [CarterT27/scion](https://github.com/CarterT27/scion), [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion), [OpenCSGs/scion](https://github.com/OpenCSGs/scion), [feder-cr/git-ai](https://github.com/feder-cr/git-ai), `adrianchifor/scn`, `rizaust/open-scion`, `kianaaa19/scionhub` | none | Quiet. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 9 PRs (#52–#60), no tag | **Successor of [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion)**: its second commit renames that project, and the description is the same; the old repository has not moved since 2026-10-27. Since the first run it planned and started its daemon phase: a client protocol bump, `status` and `update` commands (update refuses before writing when local edits collide), a **node daemon** that is a bounded proxy on a private Unix socket which the CLI uses when present, and a **change journal** in the daemon that watches working copies so status and commit cost what changed instead of a tree walk. It also drafted specs for git ingestion and **git export** as a separate delivery phase. Earlier in the 24 h window: a segment object store (a batch of objects written as one frame and flushed once) made the default, which took its durable import from about four times slower than git to faster than git; a concurrent-commits benchmark scenario; a Linux workstation run. GPL-3.0: nothing copied. |
+| All other tracked repositories | none | Quiet. |
 
-**Later reading, 05:20 UTC.** The GitHub API and repository pages still refused this session
-(no stars, no search). Anonymous clones under the scratchpad, commit subjects only, since the
-first run today: only `TheDancingDeveloper-org/graft` moved, with 8 commits: a one-command
-repository onboarding in its deploy scripts (the first deploy waits for the new repository's
-initial import), short changeset ids resolved by its CLI, a stale-base refusal that reports the
-current tip and the paths involved, and more on its git-mirror batch PRs. No new tag anywhere
-(the newest tags, `OpenCSGs/scion` `v0.1.10`, `adrianchifor/scn` `0.2.0` from 2026-10-17 and
-`feder-cr/git-ai` `v0.4.0` from 2026-10-23, predate this run).
-
-- **One-command onboarding** is the same goal as Scion's roadmap step 9.11 (five-minute
-  quickstart, in progress); no issue, the step already covers it.
-- **Short changeset ids** and **a stale-base refusal that names the current tip** are CLI
-  presentation details worth checking against `scn` when Phase 9 polishes the quickstart;
-  noted only.
-
-### What it means for Scion
-
-- **Numbers tied to a named run.** One project publishes its capacity figures with the id of
-  the CI run that produced them. Scion's README table already names the commit, machine and
-  timestamp of its run (written by `scripts/render-assets.py` from `bench-real.csv`); no
-  change.
-- **The concurrency claim is now measured.** The 2026-10-23 note said a 16-writer land chart
-  waits until the benchmark exists. `land 16 writers` is now a row of `bench-real.csv` and of
-  the README table; whether it earns a place on the first screen is a later call, and the
-  first screen stays as the rules set it.
-- **A "Try it" section that runs as written** is the technique behind one project's fix. Scion's
-  Getting started is the same idea; keep its commands exact.
-- **Ignore files** are a non-goal for Scion (`CLAUDE.md`); noted only.
-
-## 2026-10-24
-
-The GitHub search API answered this run, both for "scion source control" (sorted by last
-update, 20 repositories, none new to these notes) and for repositories created since
-2026-10-22 (none). `bnsd55/open-scion` no longer appears in search results but still answers
-anonymous git reads, so its commits come from a clone under the scratchpad; its stars were not
-read. Nothing below was read beyond each repository's page metadata and commit subjects.
-
-| Repository | Stars / forks | Since the last run | Noted |
-|---|---|---|---|
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 237 / 18 | no commits | Quiet since 2026-10-16. |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 113 / 18 | no commits | Quiet since 2026-10-14. |
-| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 980 / 96 | last push 2026-10-23 | Built on git; its homepage field points at the Anthropic post. |
-| [OpenCSGs/scion](https://github.com/OpenCSGs/scion) | 3 / 0 | 10 commits, tag `v0.1.10` | A release note per tag, then a design document and the work for a git gateway (clone, fetch, push over smart HTTP; partial and shallow clones). |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | not read | 26 commits | Tests, CI coverage per backend, a "production audit" with a v1.0 blocker list, and a roadmap line marking Postgres experimental. No tag. |
-| `TheDancingDeveloper-org/graft` | 0 / 0 | updated 2026-10-24 | Still "design stage" in its description. |
-| `adrianchifor/scn`, `rizaust/open-scion`, `kianaaa19/scionhub` | 1 / 3 / 0 | none | Quiet. |
-
-**Later reading, 05:20 UTC.** The GitHub API and repository pages refused this session, so no
-star counts and no search; commits come from anonymous clones under the scratchpad. Since the
-first run today only [OpenCSGs/scion](https://github.com/OpenCSGs/scion) moved: four commits on
-its git gateway (unservable commits reported as a plain git error before the pack, a hint to
-import such repositories into a new one, packs planned oldest commit first so reverted changes
-clone). No new tag. All other tracked repositories are unchanged.
-
-### What it means for Scion
-
-- **Release notes per tag** are the visible face of one project's cadence. Scion has no tag
-  yet; when its first release comes, a short note per tag is worth copying as a technique.
-- **A public "blocker list" before 1.0** is a presentation choice that states plainly what is
-  missing. Scion's README says "alpha" and links `docs/ROADMAP.md`, which serves the same
-  purpose; no change.
-- **Git gateway:** the git wire protocol is a non-goal for Scion (`CLAUDE.md`); noted only.
-
-## 2026-10-23
-
-The repository pages answered this run (the API did not), so star and fork counts are back,
-read from each page. The GitHub search for "scion source control", sorted by last update,
-lists 20 repositories; nine are new to these notes. Nothing below was read beyond each
-repository's page and README headings; `tinyhumansai/openscion` stays GPL-3.0-only.
-
-| Repository | Stars / forks | First screen | Noted |
-|---|---|---|---|
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 236 / 18 | title, tagline, non-affiliation paragraph, a star-history chart, then Benchmarks | Quiet since 2026-10-16; the star-history chart sits above the benchmarks. |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 111 / 18 | social-preview image, title, one paragraph, then a benchmark chart against git on synthetic repositories | Quiet since 2026-10-14; no badges. |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 29 / 2 | banner, four badges (CI, license, Rust version, "alpha"), an alpha notice, one-line purpose, a non-affiliation section | 34 commits since noon on 2026-10-22, all tests, CI matrix (Postgres majors, arm64, xfs), import written in batches, audit lines. No new README benchmark number. |
-| [OpenCSGs/scion](https://github.com/OpenCSGs/scion) *new* | 3 / 0 | title, an English / Chinese switcher, an architecture diagram, a demo GIF (four agents landing on one branch, with an MP4 link), then benchmark tables | Apache-2.0. Its benchmark tables put git and another implementation of the design side by side with its own medians. Topics: grpc, rust, source-control, version-control. |
-| [adrianchifor/scn](https://github.com/adrianchifor/scn) *new* | 1 / 0 | title and an SVG architecture diagram (stateless controllers, an index, SQLite shards, S3), then install and compose sections | No badges, no benchmark chart, no demo. |
-| [rizaust/open-scion](https://github.com/rizaust/open-scion) | 3 | — | Last update about 2026-10-15. |
-| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | — | Quiet since its single commit; no description or topics. |
-| Seen in the search, not opened: `TheDancingDeveloper-org/graft` (0, design stage), `culebraluxe/forgevcs` (0), `Lvstw1205/scion-lite` (0), `Hanam824/scion` (0, a desktop app), `wrencanfly/wren` (0, built on git), `TomOrth/deltrove` (0, planning), `scholzdev/boughline` (0), `virajbhartiya/flux` (1), `mangreen/mini-scion` (1), `fenwii/openscion` (1) | | | All created in the ten days since the post, none with a release. |
-
-### What it means for Scion
-
-- **A demo of many agents landing on one branch** is now on the first screen of two projects
-  (an animated banner on 2026-10-19, a GIF here). Scion's README shows a measured chart of the
-  same thing (16 writers); no GIF is planned, since a recording would need its own script to
-  stay reproducible like the SVGs.
-- **Benchmarks against another implementation** appear for the first time in a README. Scion
-  plans peers in its own benchmark (10.10, from the 6.10 decision); until then its table says
-  "Other implementations of the design: not measured in this run", which stays true.
-- **Status badge:** only `bnsd55/open-scion` and Scion carry an "alpha" badge; no change.
-
-### 2026-10-23, second run (05:20 UTC)
-
-The GitHub search API answered this run; per-repository API reads were refused, so commits
-and tags come from anonymous clones under `/tmp`. Counts unchanged since the first run except
-`feder-cr/git-ai`, which the search now reports at 967 stars and 93 forks (2,299 on
-2026-10-19): a drop of more than half, as when an account's stars are removed in bulk.
-
-| Repository | Last push | Last 24 h | Direction |
-|---|---|---|---|
-| [OpenCSGs/scion](https://github.com/OpenCSGs/scion) | 2026-10-23 | 32 commits, tags `v0.1.7`–`v0.1.9` (ten tags since 2026-10-20) | Client ergonomics around concurrent landing. New `scn watch` follows branches on the server and prints each commit as it lands; `scn revert` and `scn cherry-pick` make a pending commit; a stack of pending commits that `sync` rebases one by one; land conflicts name up to three paths; `status` says how far the server's branch has moved (behind N). Server rebase records the original commit in an extension so `log` shows "rebased from". Docker Hub images. README benchmark claims 2–12× faster than git on another project's synthetic workloads (one Apple M5, medians). |
-| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 2026-10-23 | 28 commits, tag `v0.3.1` | Built on git (reftable housekeeping, start-point resolution of branches); a measured study of conflict handling for agent PRs. Not the reference design's architecture. |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 2026-10-23 | 47 commits | Same direction as in the first run: import and graph reads in batches, audit lines, CI matrix proven on real xfs, Postgres majors and arm64. No tag, no new README number. |
-| `CarterT27/scion`, `tinyhumansai/openscion`, `kianaaa19/scionhub` | 2026-10-16 / 10-14 / 10-18 | none | Quiet. |
-
-New in the search with five stars or more: none.
+No new repository created after 2026-10-13 with 5 or more stars beyond those already listed.
 
 #### What it means for Scion
 
-- **Following `main` live.** Scion has no way for an agent or CI job to wait for the next
-  landed changeset other than polling `log`. A streaming read keyed by `generation` fits
-  Phase 11.5 (agent ergonomics). Opened as one `idea:` issue.
-- **Release cadence:** one project has shipped ten tags in four days; Scion's first release
-  is 9.x. No change to the plan; noted.
-- **Benchmarks:** one more README now claims a multiple over git on synthetic workloads;
-  Scion's numbers stay from its real-repository benchmark (`docs/BENCHMARKS.md`).
+- **A packed object store answered the same slow row we have.** Scion's cold import is 8.4×
+  git because each blob is one object-store `PUT` (`docs/BENCHMARKS.md`); #168 already asks the
+  owner to decide how blob presence and storage change, so no new issue. The data point for
+  that decision: writing a batch as one append-only object moved the other project's durable
+  import past git. Packing keeps invariant 9 (append-only) but changes the object layout the
+  architecture describes, so it stays the owner's call.
+- **Daemon and file watcher**: Scion's Phase 4 is planned and deliberately waits for more than
+  one machine to serve; the other project is now ahead on this row. No issue: an idea that
+  reorders the roadmap is not a one-PR step.
+- **Concurrent-commits benchmark**: covered by the open #317 and #325.
+- **CI still blocked**: #331's jobs have been "Queued" since 01:40 UTC, #330's since
+  2026-12-04 06:20 UTC, `main`'s scheduled run since 2026-12-04 15:21 UTC.
 
-## 2026-10-22
+## 2026-12-04
 
-Star and fork counts of the watched projects are missing again: the GitHub API and the
-repository pages refused this run, so only anonymous git reads worked (clones under `/tmp`).
-Scion's own counts came from the API (0 stars, 1 fork). The search for new projects created
-after 2026-10-13 could not run. No tags or releases on any of the four watched repositories.
+Same method as 2026-12-03 (repository search for stars, forks and last push; commits and tags
+from anonymous shallow clones under the scratchpad). "Last 24 h" means commits dated
+2026-12-03 06:00 UTC or later. This branch is stacked on the 2026-12-03 notes, which are not on
+`main` yet.
 
-| Repository | Last push | Last 24 h | Direction |
-|---|---|---|---|
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 2026-10-22 | 48 merged PRs | Still operations and proof, no new feature. Postgres hardening (disk-full error mapping, crash tests, migrations logged), an audit log that records intent, result and every ref move, client keepalive that notices a dead peer in about 50 s, a measured restart time after a SIGKILL in the middle of a land, a measured restore time, runbooks for first boot and certificate rotation, a release-verification page for users, a security reviewer's starting packet, fuzzing of the archive readers (two bugs found), and a docs test that runs every command a runbook names as proof. Import now refuses dates git cannot write. No new benchmark number in the README; its many-agent land demo (`scn bench --agents`) is unchanged. |
-| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 2026-10-18 | none | Quiet since its single commit. |
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 2026-10-16 | none | Quiet for six days. |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 2026-10-14 | none | Quiet for eight days. |
+| Repository | Stars / forks (12-03 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 935 / 95 → 936 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 328 / 29 → 331 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 169 / 24 → 171 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none | Last push (03:01 UTC) predates the window. Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 33 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-04 | 1 commit | Token scopes: a wildcard "land on any line" grant for operator, oversight and service tokens. Still at `v0.1.3`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-03 | none | Last push predates the window. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
 
-### What it means for Scion
-
-- **Shutdown is the next operations gap.** The active project drains requests before it stops
-  and measures recovery after a kill. `scion-server` stops at once on SIGTERM; land recovery
-  (5.4) keeps the data safe, but every rolling deploy of the hosted instance (9.9) cuts
-  in-flight clones and lands with a transport error. Opened as one `idea:` issue.
-- **Runbooks tested by CI** are the pattern behind most of their PRs. Scion's 9.9 `HOSTING.md`
-  and 9.11 quickstart already plan commands checked against the scripts; no change.
-- **Benchmarks:** no new claim anywhere since 2026-10-19.
-
-## 2026-10-21
-
-Star and fork counts are missing today: the GitHub API token of the watch run was refused, so
-only anonymous git reads worked (shallow clones under `/tmp`). The search for new projects
-created after 2026-10-13 could not run either. `competitive-stars.csv` starts today, backfilled
-from the star counts recorded on 2026-10-18 and 2026-10-19 (forks were not recorded). No tags exist on any of the four watched
-repositories.
-
-| Repository | Last push | Last 24 h | Direction |
-|---|---|---|---|
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) (`bnsd55/openscion` redirects here) | 2026-10-21 | about 60 merged PRs | Operations before features. A versioned roadmap ending at "v1.0.0, single-server production". In one day: a logical archive (export, verify, restore) with a documented format, readiness and liveness endpoints with a bounded drain, an audit log, Prometheus alert rules with a runbook each, runbooks for a full disk, a failed migration and an fsck failure, a threat model, fuzzing nightly, CodeQL, OpenSSF Scorecard, an 80% coverage gate, reproducible and attested release artifacts, a land reference model, a kill-under-load soak test. `v0.1.0` still unreleased. |
-| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) *new* | 2026-10-18 | none (one commit in total) | A Node.js hosting hub, MIT: web UI (browse, history, blame, diff, in-browser edit, search, tokens), HTTP/JSON API, a JS `scn` CLI with sparse clone and `commit --propose`, change requests with discussion, SQLite single node. Has the web UI and HTTP API that Scion plans in Phase 11, but no daemon, no tiers, no git import, no benchmark. |
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 2026-10-16 | none | Quiet for five days. 23 crates (a CockroachDB store, a merge crate, redaction, policy). |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 2026-10-14 | none | Quiet for a week. GPL-3.0-only: nothing read beyond headings. Roadmap has Done / Next / Later sections and a web app under `apps/web`. |
+New repositories created after 2026-10-13 matching the searches with 5 or more stars: none
+beyond those already listed.
 
 ### What it means for Scion
 
-- **Operations are where the most active project now leads.** Scion has no backup and restore
-  story for its Postgres metadata and no readiness/drain endpoint, and Phase 9 (hosting) does
-  not list them. A hosted instance needs both. Opened as one `idea:` issue (#139, backup/restore).
-- **A web UI and HTTP API exist elsewhere already** in a small single-node form. Scion's
-  Phase 11 covers the same ground with the tiered server behind it; no change to the plan, but
-  Phase 11 is no longer something nobody else has.
-- **Benchmarks:** no new benchmark claim in any README since 2026-10-19.
+- **Nothing to act on**: one small permission change in one project (a wildcard land grant for
+  service tokens). Scion's ACLs are per repository and server refs are only `main` and
+  `release/*`, so a per-line wildcard has no counterpart to add; no issue this run.
+- **Still blocking: our CI.** No runner has picked up a job since 2026-12-02 03:35 UTC: #328's
+  and #329's runs were cancelled after 24 hours in the queue, and the 2026-12-03 scheduled
+  `main` run is still queued. `cargo-deny` on `main` stays red until #305 merges. This branch
+  stacks a ninth day. Owner's call.
 
-## 2026-10-19
+## 2026-12-03
 
-Star counts from the GitHub search API that day. New since 2026-10-18 are marked *new*.
+Same method as 2026-12-02 (repository search for stars, forks and last push; commits and tags
+from anonymous shallow clones under the scratchpad). "Last 24 h" means commits dated
+2026-12-02 06:00 UTC or later. This branch is stacked on the 2026-12-02 notes, which are not on
+`main` yet.
 
-| Repository | Stars | Language, license | First screen | Presentation technique worth noting |
-|---|---:|---|---|---|
-| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) *new* | 2,299 | Go, MIT (its LICENSE also carries a GitLab copyright) | animated banner (GIF) with separate light, dark and phone variants through `<picture>`, then a one-line tagline | The banner animates the claim itself: many agents racing to land on one branch. Inspiration and non-affiliation note sit right under it, as a small `<sub>` line. Topics include `scion`, `coding-agents`, `version-control`. Went from created to 2,299 stars in four days. |
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 223 | Rust, Apache-2.0 | unchanged since 2026-10-18 | |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 96 | Rust (+ Next.js web GUI), GPL-3.0-only | unchanged since 2026-10-18 | |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 27 | Rust, MIT OR Apache-2.0 | unchanged since 2026-10-18 | |
-| [rizaust/open-scion](https://github.com/rizaust/open-scion) *new* | 2 | Python, Apache-2.0 | language switcher (English / Chinese), full-width cover SVG, a link row (website, get started, architecture, API, contributing), then badges | A "Why" section of seven bolded one-line benefits, each a verb phrase. Has a project website on GitHub Pages and ten topics. |
-| [garyships/kudzu](https://github.com/garyships/kudzu) *new* | 1 | Go, MIT | logo, two-line tagline, five badges, a link row (website, demo video, design, a Chinese README), then a demo GIF | A "what breaks / what we do" table as the first section, one row per git pain point. |
-| [virajbhartiya/flux](https://github.com/virajbhartiya/flux) *new* | 1 | Rust, Apache-2.0 | title, one bolded sentence, eight bolded bullets, then screenshots of a web UI | A "Speed" table of single numbers measured on one named laptop against a well-known public repository. |
-| [huzjie/scionforge](https://github.com/huzjie/scionforge) *new* | 0 | Python, MIT | Chinese-language README, a quoted one-sentence summary | A git vs changeset comparison table near the top. |
-| [VishiATChoudhary/graft](https://github.com/VishiATChoudhary/graft) | 1 | Go | not reviewed | |
-| [voduff/nugit](https://github.com/voduff/nugit) | 0 | Rust | not reviewed | |
+| Repository | Stars / forks (12-02 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 933 / 94 → 935 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 327 / 29 → 328 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 169 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-03 | none on `main` | The push went to side branches; `main` last moved 2026-11-29. Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 33 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-30 | none | Still at `v0.1.3`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-12-03 | none on `main` | The push went to side branches; `main` last moved 2026-11-27. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
 
-### What Scion could learn
+New repositories created after 2026-11-20 matching the searches: none.
 
-- **Light and dark banner variants.** The largest project serves a different banner per color
-  scheme with `<picture>`. Scion's SVGs are drawn to read on both GitHub themes from one file,
-  which keeps one source of truth; nothing to change.
-- **Show the concurrency claim.** Two new projects lead with many writers landing at once.
-  Scion has not measured that yet; once the planned 16-writer land benchmark exists, its chart
-  is a candidate for the first screen. Until then it stays out of the README.
-- **A link row under the badges** (architecture, data model, FAQ, contributing) is common to
-  three of the new projects and cheap to add.
-- **Repository topics and description** are still unset / out of date on Scion's GitHub page
-  (see 2026-10-18); both are repository settings, not files.
+### What it means for Scion
 
-## 2026-10-18
+- **Another quiet day**: no commit on a default branch, no release and no README change in any
+  listed project, so no new presentation idea this run.
+- **Still blocking: our CI.** `main` has failed `cargo-deny` since 2026-11-25 (six advisories
+  in the zstd and pulldown-cmark crates; the open deps PR #305 takes the fixed releases), and
+  since 2026-12-02 03:35 UTC no job has been picked up by a runner: the 2026-12-02 scheduled
+  `main` run was cancelled after 24 hours in the queue, and #328's run is still queued. This
+  branch stacks an eighth day. Owner's call.
 
-Star counts as shown on each repository page that day.
+## 2026-12-02
 
-| Repository | Stars | Language, license | First screen | Presentation technique worth noting |
-|---|---:|---|---|---|
-| [CarterT27/scion](https://github.com/CarterT27/scion) | 219 | Rust, Apache-2.0 | title and one paragraph, then a star-history chart; no logo, no badges | Benchmarks are the second section, split into "real repository with persistent storage" and "concurrent CI workloads"; numbers are labelled as measured on one named machine. No topics set. |
-| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 95 | Rust (+ Next.js web GUI), GPL-3.0-only | banner image, then a benchmark SVG against git (import, full clone, single-file commit, single-directory clone) | Leads with a benchmark chart before "Why"; also has "Releasing" and "Contributing" sections. Architecture is a text diagram. |
-| [bnsd55/open-scion](https://github.com/bnsd55/open-scion) | 25 | Rust, MIT OR Apache-2.0 | banner logo, badges (CI, license, Rust version, "proof of concept" status), one paragraph | A "What this is, and what it is not" section right after the intro; nine topics (ai-agents, content-addressable, git, grpc, monorepo, rust, source-control, vcs, version-control); demo as a "Try it" shell section. |
-| [VishiATChoudhary/graft](https://github.com/VishiATChoudhary/graft) | 1 | Go | not reviewed | Description names the post directly. |
-| [voduff/nugit](https://github.com/voduff/nugit) | 0 | Rust | not reviewed | Description names the post directly. |
+Same method as 2026-12-01 (repository search for stars, forks and last push; per-repository API
+calls are still refused, so commits and tags come from anonymous shallow clones under the
+scratchpad). "Last 24 h" means commits dated 2026-12-01 06:00 UTC or later. This branch is
+stacked on the 2026-12-01 notes, which are not on `main` yet.
 
-Not related despite the name: GoogleCloudPlatform/scion (agent orchestration) and
-annex-ai/scion (an AI agent).
+| Repository | Stars / forks (12-01 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 930 / 94 → 933 / 94 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 327 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 168 / 24 → 169 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-29 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 → 33 / 4 | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-30 | none | Still at `v0.1.3`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 | none | Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
 
-### What Scion could learn
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars beyond
+those already listed (the 8- and 10-star `scion` hits are still phone device trees; a 3-star
+agent-landing project inspired by the post stays below the bar).
 
-- **Repository topics.** The only project with GitHub topics set is easier to find; Scion's
-  repository has none. Setting topics is a repository setting, not a file in this repo.
-- **Repository description.** Scion's GitHub description still says "pre-MVP", which the
-  README no longer uses; the README calls the project alpha. Also a repository setting.
-- **Benchmarks near the top.** Two of the larger projects show measured numbers on the first
-  screen. Scion's measured chart (`docs/assets/bench-real.svg`) sits lower on the page; the
-  first screen stays logo, one sentence, badges, the inspiration note, "Why Scion" and the
-  architecture figure.
-- **"What it is not" early.** Scion's Scope section covers this; it is further down.
+### What it means for Scion
+
+- **A quiet day across the field**: no commit, release or README change in any listed project
+  in the last 24 hours, so no new idea and no issue this run.
+- **Still blocking: our CI.** No notes PR has merged since 2026-10-26 (`cargo-deny` failed on
+  `main` on 2026-11-29 and 2026-11-30), and today's scheduled `main` run (03:35 UTC) was still
+  queued with every job waiting for a runner when this was written. This branch stacks a
+  seventh day. Owner's call.
+
+## 2026-12-01
+
+Same method as 2026-11-30 (repository search for stars, forks and last push; per-repository API
+calls are still refused, so commits and tags come from anonymous shallow clones under the
+scratchpad). "Last 24 h" means commits dated 2026-11-30 06:00 UTC or later. This branch is
+stacked on the 2026-11-30 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-30 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 929 / 94 → 930 / 94 | 2026-11-22 | none | Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 326 / 29 → 327 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 168 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-29 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-30 | 10 commits, **tag `v0.1.3`** | Release 0.1.3 adds **server-side content search**: a Search RPC scanned on the server (walk bounded by entries visited, oversized blobs skipped from the frame header), a `grep` CLI command, a JSON API route and an MCP search tool. Also: revoked tokens are now refused on reads as well as writes. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 | none | Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars beyond
+those already listed (projects of 12–30 stars about agent version control turned up again, but
+their READMEs do not mention Scion or the post, so they stay out).
+
+### What it means for Scion
+
+- **Content search on the server is now shipped by a second project** (after the one that has
+  it in its MCP tools). Scion already has the idea filed as #298 (search file contents at a
+  changeset, MCP tool first, Phase 11 area), so no new issue; the released shape above (one
+  server-side scan, a bound on entries visited, a CLI command, an API route and an MCP tool from
+  the same RPC) is the one #298 describes, which supports doing it as one PR.
+- **Still blocking: our CI.** `cargo-deny` still fails on `main` (run of 2026-11-30 19:44 UTC:
+  RUSTSEC-2026-0391, -0398, -0403 among the advisories; #305 with the fixed releases is open),
+  so no notes PR has merged since 2026-10-26 and this branch stacks a sixth day. Owner's call.
+
+## 2026-11-30
+
+Same method as 2026-11-29 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits, tags and READMEs). "Last 24 h" means commits dated
+2026-11-29 06:00 UTC or later. This branch is stacked on the 2026-11-29 notes, which are not on
+`main` yet.
+
+| Repository | Stars / forks (11-29 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 926 / 94 → 929 / 94 | 2026-11-22 | none | Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 324 / 29 → 326 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 168 / 24 | 2026-10-27 | none | Quiet; no tag. GPL-3.0: nothing copied. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-29 | 1 commit | Soak tooling only: its log classifier accepts a `Caused by` header and a blank line. Still at `v0.1.0`. Its `docs/benchmarks.md` (read today for the weekly table) publishes **50 concurrent sparse checkouts** of one directory through one local daemon against three git clone modes: 9.3–22.1× faster cold, server CPU 0.09 s against git's 18–29 s, 0.91 MiB sent against 289–800 MiB; and a stated miss: 1.7× slower than a git mirror clone when warm (per-process start-up). |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-27 | none | Still at `v0.1.2`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 (05:13 UTC) | none | Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars (the
+8- and 10-star `scion` repositories are still phone device trees).
+
+### What it means for Scion
+
+- **Checkout fan-out is measured elsewhere, not here.** The post's load is CI checkouts, many at
+  once; Scion's benchmarks time one checkout at a time (`docs/BENCHMARKS.md`, `bench-real`), so
+  there is no number for what N simultaneous sparse checkouts cost the server. This run's issue
+  proposes one `bench-real` row for it, measured directly against `scion-server` now, so Phase 4's
+  cache tier has a baseline to beat.
+- **Still blocking: our CI.** `cargo-deny` fails on `main` (two unmaintained-crate advisories
+  remain after #305, a `deny.toml` policy choice), so no notes PR has merged since 2026-10-26 and
+  this branch stacks a fifth day. Owner's call.
+
+### Weekly: ahead / behind (2026-11-30)
+
+From each README and docs as stated today; ✓ stated, – absent or stated as not done, ? not
+stated. Scion's column is from its own README and `docs/ROADMAP.md` on `main` (unchanged since
+2026-10-26). Three projects join the table: `veil` (RKKatakam), `gion` (baz-scm, a client for
+git forges, not a server) and `stigenai` (the former `OpenCSGs/scion`). `graft (Y)` is
+`yuchenZhangTG/graft`, `graft (T)` is `TheDancingDeveloper-org/graft`; `kianaaa19` is dropped
+(quiet since 2026-10-18, 0 stars).
+
+| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | stigenai | veil | graft (T) | graft (Y) | feder-cr | gion |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ jj-style | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ batched | ✓ | ✓ server-side merge | ✓ | – client only |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files | ✓ Postgres or SQLite + files | ✓ SQLite or Postgres + S3 | ✓ Postgres + S3 | ? | ✓ SQLite + S3 | ✓ SQLite or Postgres + object store | – |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ? | ✓ | – |
+| Daemon / cache tier | – (Phase 4) | ✓ | ✓ | ✓ (+ read-only NFS mount, exp.) | ✓ daemon + regional cache | ? | ✓ node | ✓ daemon + FUSE | ✓ | – |
+| Git import | ✓ | ✓ | ? | ✓ | ✓ | – no git interop | ✓ | ? | ✓ shadow mode | n/a (reads git) |
+| Git gateway | – non-goal | – | – | – | ✓ | – | – export only | – | ? | n/a |
+| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ? | ✓ access file, tickets, TLS | ✓ tokens, OIDC, GitHub, ACLs | ✓ passkeys, per-folder | ✓ tokens | ? | ✓ per-agent tokens | ✓ forge token |
+| Web UI | ✓ | ? | ✓ | – | ✓ browse | ✓ | ? | ✓ | ? | – |
+| HTTP API | ✓ | ? | ✓ | – | ? | ? | ? | ? | ? | – |
+| MCP | ✓ | ? | ? | – | ✓ | ? | ✓ (+ LSP) | ? | ? | ? |
+| Benchmark | ✓ single checkouts | ✓ | ✓ | ✓ 50 concurrent checkouts | ✓ vs git + a peer | ✓ cluster | ✓ | claim only | ✓ | ✓ |
+| Release | – (Phase 9) | – | – | ✓ v0.1.0, signed | ✓ v0.1.12, image | – | ✓ v0.1.2, image | – | ✓ v0.4.2 | ✓ v0.7.0 |
+
+**Ahead:** web UI, HTTP API and MCP together on Postgres + S3 with GitHub sign-in and
+directory ACLs; one project (stigenai) now states nearly the same set (minus a documented HTTP
+API) and adds a daemon, a regional cache, a git gateway and releases, so this lead is no longer
+unique. **Behind:** no daemon/cache tier (seven of nine others), no tagged release (six of nine),
+and no concurrent-checkout number. The largest gap is still that `main` has not moved in five
+weeks: every item above needs a merged PR first.
+
+## 2026-11-29
+
+Same method as 2026-11-28 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits and tags). "Last 24 h" means commits dated 2026-11-28
+06:00 UTC or later. This branch is stacked on the 2026-11-28 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-28 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 957 / 96 → 926 / 94 | 2026-11-22 | none | Search reports fewer stars again (1,014 on 11-27); recorded as reported. Latest tag `v0.4.2` (2026-11-05). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 324 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 166 / 24 → 168 / 24 | 2026-10-27 | none | Quiet; no tag. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-26 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-27 | none | Still at `v0.1.2`. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-29 | none on the default branch | Pushed today, but the default branch ends at the 11-27 merge (parallel tree and commit reads in its git gateway's upload path); the push went to another branch. Still at `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | none | Quiet. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars. Two
+repositories named `scion` with 8 and 10 stars are phone device trees, not source control.
+
+### What it means for Scion
+
+- **A quiet day:** no commit, tag or README change on any tracked default branch. No issue filed
+  this run.
+- **Still blocking: our CI.** Every PR based on `main` fails `cargo-deny` on advisories in
+  `Cargo.lock` (see 2026-11-28), so none of the notes PRs since 2026-10-27 has merged and this
+  branch stacks a fourth day. #305 is open; `url` probably needs to be added to it. Owner's call.
+
+## 2026-11-28
+
+Same method as 2026-11-27 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits and tags). "Last 24 h" means commits dated 2026-11-27
+06:00 UTC or later. This branch is stacked on the 2026-11-27 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-27 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 1,014 / 101 → 957 / 96 | 2026-11-22 | none | Search reports fewer stars than yesterday (likely index lag, recorded as reported). Latest tag `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 323 / 29 → 324 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 165 / 24 → 166 / 24 | 2026-10-27 | none | Quiet; no tag. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-11-26 | none | Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion) | 30 / 2, 24 / 0, 32 / 4 (unchanged) | 11-24, 11-05, 11-16 | none | Quiet; `gion` still at `v0.7.0`. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-11-27 | 7 commits | **Tag `v0.1.2`** (2026-11-26): static musl Linux archives with `SHA256SUMS` and a container image per tag; macOS dropped from the release for now. Last day: README, user guide, status and roadmap rewritten; the mirror imports a fresh repository with its token alone. AGPL-3.0: nothing copied. |
+| [stigenai/scion](https://github.com/stigenai/scion) | 0 / 0 | 2026-11-28 | 1 merge | Appears to be the former `OpenCSGs/scion` (missing from search since 11-26): same tag line, now at `v0.1.12`, and its install command still points at the old owner. Last day: its git gateway's upload path reads trees and commits in parallel. README leads with a benchmark table against git and one other implementation on a third project's public workload set (1k and 10k files) plus one real repository, and a four-agent landing demo GIF. |
+| `yumaitau/yuma-agent-git` | 0 / 0 | 2026-11-27 | 1 commit | Dependency security bumps only. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars.
+
+### What it means for Scion
+
+- **A shared, third-party workload set.** One project now benchmarks itself against git and a
+  peer on another project's published workloads rather than its own. Scion's `bench-real` already
+  runs peers on one real slice (6.10, 10.10); the peer adapters cover it, no new issue.
+- **Release packaging** (static musl archives, checksums, image per tag) keeps spreading; Phase 9
+  (9.2, 9.5) and #281 cover it. No issue filed this run.
+- **Still blocking: our CI.** `cargo-deny` fails on advisories in `Cargo.lock` (zstd-safe,
+  zstd-sys, pulldown-cmark, rmcp, url) on every PR based on `main`, so no notes PR has merged
+  since 2026-10-26. #305 takes most of the fixed releases; `url` may need adding. Owner's call.
+
+## 2026-11-27
+
+Same method as 2026-11-26 (repository search for stars, forks and last push; anonymous shallow
+clones under the scratchpad for commits and tags). "Last 24 h" means commits dated 2026-11-26
+06:00 UTC or later. This branch is stacked on the 2026-11-26 notes, which are not on `main` yet.
+
+| Repository | Stars / forks (11-26 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 976 / 100 → 1,014 / 101 | 2026-11-22 | none | Passed 1,000 stars; no new commit. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 321 / 27 → 323 / 29 | 2026-10-16 | none | Quiet; no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 163 / 24 → 165 / 24 | 2026-10-27 | none | Quiet; no tag. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 → 30 / 5 | 2026-11-26 | 3 commits | A reopen right after a drop or refused open waits for the store lock (test); two dependency-bump PRs. Still at `v0.1.0`. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 | 2026-10-18 | none | Quiet. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 30 / 2 → 30 / 2 | 2026-11-24 | none | Quiet since its README rewrite; about 2,000 commits since 2026-10-26. README benchmark claims unchanged (207 batched landings/s on one `main` across a cloud cluster; exactly-once landing through a server failover; 3.1× faster default clone than git on a 1 GB project). |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 | 2026-11-05 | none | Quiet. |
+| [baz-scm/gion](https://github.com/baz-scm/gion) | 32 / 4 | 2026-11-16 | none | Latest tag `v0.7.0`. |
+
+New repositories created after 2026-10-13 matching the searches: none reached 5 stars
+(`stigenai/scion`, 0 stars, was pushed today).
+
+### What it means for Scion
+
+- No new direction since yesterday. Each claim above already has an open idea issue: sustained
+  land throughput (#317), exactly-once landing through a server failover (#306), newest green
+  `main` (#319), bisect (#274). No issue filed this run.
+- **Our CI is red for reasons outside the diff**, so the daily notes PRs (2026-10-27 onward) stay
+  unmerged: on #320 the `fmt + clippy + test` job died with a linker bus error (signal 7) on the
+  self-hosted runner, and `cargo-deny` failed on advisories. Both need the owner.
+
+## 2026-11-26
+
+First reading since 2026-10-26. Repository search answered (stars, forks, last push and license
+below are from it); per-repository API calls were not used, so commits and tags come from
+anonymous shallow clones under the scratchpad and features from each README as the project
+states it. "Last 24 h" means commits dated 2026-11-25 or later.
+
+| Repository | Stars / forks (10-26 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 988 / 97 → 976 / 100 | 2026-11-22 | none | Still the most-starred; stars slightly down. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 245 / 19 → 321 / 27 | 2026-10-16 (as search reports it) | none | Stars keep growing without new commits; last default-branch commits are mid-October (benchmarks, daemon hit rate, a landing soak). No tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 119 / 18 → 163 / 24 | 2026-10-27 | none | Quiet; README reframed around its benchmark chart against git. GPL-3.0: nothing copied. No tag. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 3 → 30 / 5 | 2026-11-25 | 8 commits | **Tag `v0.1.0`** (tagged commit dated 2026-11-01, "the publish path runs") and ~450 commits since 10-27. README now links a "verify a release" page: signed tag, checksums and attestations. Last day's subjects: GOAWAY at a connection age with the client resending calls the server never processed; land-model test failures carry the server state; per-RPC metrics without per-RPC strings; nextest in CI. |
+| [kianaaa19/scionhub](https://github.com/kianaaa19/scionhub) | 0 / 0 → 0 / 0 | 2026-10-18 | none | Quiet. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `yumaitau/yuma-agent-git` | 3→4, 1→2, 0 | 10-14, 10-17, 11-09 | none | Quiet. |
+| `OpenCSGs/scion`, `hermes98761234/sgit` | not read | – | – | Missing from search results today. |
+| **new:** [RKKatakam/veil](https://github.com/RKKatakam/veil) | 30 / 2 | 2026-11-24 | none | Rust, Apache-2.0, created 2026-11-03. A jj-style client on a central server. README states: per-folder permissions on every read, batched landings in one compare-and-swap, **land first, test after: agents start from the newest green `main`, and the server auto-bisects a failure and reverts the culprit**, client-side encryption of secret-looking files, a passkey web UI, and a multi-machine cloud benchmark dated 2026-11-20/21 with an "honest misses" list (e.g. 393 branch pushes/s). Tag `pre-git-removal` only. |
+| **new:** [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 | 2026-11-05 | none | Apache-2.0, created 2026-11-02. Virtualized workspaces: FUSE lower layer with on-demand chunk fetch plus a native copy-on-write upper layer; claims a writable workspace at any commit in < 50 ms regardless of repository size; a cloud linearizable store for branch CAS and agent leases. No tag. |
+| **new:** [baz-scm/gion](https://github.com/baz-scm/gion) | 32 / 4 | 2026-11-16 | none | Go, created 2026-10-15. Not a server: a git client for agents that fetches only what is needed from git forges; releases published; first-screen chart claims a full-tree grep of a 510k-file repository in 3.49 s vs 203 s for git. |
+
+Also seen (0–3 stars, not tracked): about fifteen more Scion-inspired repositories created
+since 2026-10-14, among them `utopia-ia/elffuss-braid` (3), `garyships/kudzu` (2), and several
+one-commit clones and explainers.
+
+### What it means for Scion
+
+- **Land first, test after.** The post's own example of a tool built on the source-control API
+  (automated bisect and revert after a post-merge failure) is now stated as built by one project,
+  together with "start from the newest green `main`". Scion has `scn bisect` as an open idea
+  (#274) and a server-side revert (5.10), but no record of which landed changeset passed CI, so
+  an agent cannot ask for "the newest green `main`". This run's issue proposes that first step.
+- **Releases.** Two more tracked projects now have a tag; one documents release verification
+  (signed tag, checksums, attestations). Scion's Phase 9 (9.2 binaries, #281 provenance) covers
+  it; no new issue.
+- **Virtualized workspaces** with a sub-50 ms claim: Phase 8 (planned) and #295 (`scn mount`)
+  already cover the first step; no new issue.
+- **Benchmarks with misses listed.** One new README publishes its misses next to its wins;
+  Scion's `docs/BENCHMARKS.md` already keeps a misses list.
+- **Graceful connection handover** (GOAWAY plus client resend of unprocessed calls) is #179's
+  territory; no new issue.
+
+## Older readings (more than 30 days, one line each)
+
+- **2026-10-26:** three new small projects (Go client over git, an edge-platform TypeScript one, a docs-only one); two projects tagged first releases, one added a git gateway (non-goal); weekly table: Scion ahead on web UI + HTTP API + MCP + GitHub sign-in + ACLs, behind on daemon tier and release (#265 filed).
+- **2026-10-25:** search answered, nothing new; one project vanished from search under its old spelling.
+- **2026-10-24:** stars back from repository pages; nine projects new to the notes listed.
+- **2026-10-23:** stars missing (API and pages refused); commits from anonymous clones only; a second run the same day.
+- **2026-10-22:** stars missing; anonymous clones only.
+- **2026-10-21:** token refused; `competitive-stars.csv` started, backfilled.
+- **2026-10-19:** first-screen presentation table by repository; new projects since 10-18 marked.
+- **2026-10-18:** first reading: presentation techniques (topics, description, benchmarks near the top, "what it is not" early).
