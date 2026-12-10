@@ -7,6 +7,36 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-10
+
+Same method as 2026-12-09: repository search for stars, forks and last push, commits and tags
+from anonymous blobless clones under the scratchpad. "Last 24 h" means commits after the
+previous run (2026-12-09 06:20 UTC). This branch is stacked on the 2026-12-09 notes, which are
+not on `main` yet. Thursday: no weekly table.
+
+| Repository | Stars / forks (12-09 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion) | 6 / 0 | 2026-12-10 | 5 commits, **tag `v0.2.0`** | A named CLI, a deep-history blame fix, a git Smart-HTTP bridge so plain `git clone` works against it, and a CI-side bridge to one hosted forge. Its release commit lists what the release does in one line each. |
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-10 | 2 PRs (#141, #142) | A written record of the `v0.2.3` release, and a spec for its next phase titled after a scale-hardening write-up by another company. GPL-3.0: nothing copied. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 346 / 30 → 350 / 30 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 174 / 25 → 176 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 943 / 95 → 946 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-09 … 10-18 | none on the default branch | Quiet. |
+
+New repositories created after 2026-12-05 that name the post or call themselves Scion-style
+version control: `AgenticCore/Scion-orchard` (0 stars, created 2026-12-07), a Node.js framework
+that bundles git-compatible version control with notes and a knowledge graph; not a
+reimplementation of the post's design, not tracked.
+
+### What it means for Scion
+
+- **Release notes as one line per capability** (nanoversion's `v0.2.0`) is the same lesson as
+  the 2026-12-08 release retrospective: worth adopting for Scion's first tagged release. No new
+  idea filed.
+- **CI is still the blocker.** `cargo-deny` has been red since 2026-10-27, #305 is red too, and
+  no PR has merged since 2026-10-26; this branch stacks a fifteenth day of notes. The
+  remaining advisories need a `deny.toml` or dependency decision (#300). Owner's call.
+
 ## 2026-12-09
 
 Same method as 2026-12-08: repository search for stars, forks and last push (per-repository API
