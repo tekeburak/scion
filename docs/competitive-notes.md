@@ -7,6 +7,41 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-11
+
+Same method as 2026-12-10: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous blobless clones under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-10 04:40 UTC). This branch is stacked
+on the 2026-12-10 notes, which are not on `main` yet. Friday: no weekly table.
+
+| Repository | Stars / forks (12-10 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-11 | 50 commits (PRs #143–#192), **tags `v0.2.4` … `v0.2.9`** | Six releases in a day, one roadmap phase each: paged `ListRefs` with a deterministic simulation of concurrent writers and a bytes-per-commit measurement against git; `restore`; `--json` on every command; batched chain creation that speeds up git import, and import that continues from an earlier export; Homebrew and Arch recipes rendered from a release's checksums; **agent context on commits** (model, session, task as opt-in `agent.*` metadata keys); **blame**; **line-level text merge** at rebase and land. GPL-3.0: nothing copied. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 32 / 2 | 2026-12-11 | 1 commit | Sharded caches, fair scheduling of background and object-store pools, and **tenants with quotas**. |
+| [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion) | 6 / 0 | 2026-12-10 | 1 commit | Its HTTP layer now has no crates.io dependencies at all (own TLS stack). |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-10 | 1 commit (tags up to `v0.1.3`) | Mirror credential fix. AGPL-3.0: nothing copied. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 350 / 30 → 353 / 32 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 176 / 25 → 178 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 946 / 95 → 947 / 95 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [stigenai/scion](https://github.com/stigenai/scion), `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-10 … 10-18 | none on the default branch | Quiet. |
+
+No new repository created after 2026-10-13 reached 5 stars since the last run.
+
+### What it means for Scion
+
+- **Agent provenance on commits** is the one thing shipped today that Scion has no step for:
+  Phase 11.5 gives agents `--json` but records nothing about which agent wrote a changeset.
+  `Changeset.extra` already holds provenance and is printed by `scn log --json`, so it needs no
+  new field (invariant 4). Filed as #340.
+- **Blame, `--json` on every command, restore and paged ref listing** are things Scion already
+  has (Phases 2, 11.5, 9); the gap on those closed in the other direction.
+- **Line-level text merge** at land is #292's territory (measure first); no new idea.
+- **Distribution recipes** (Homebrew, Arch) belong to Phase 9 with #281; not filed.
+- **Tenants and quotas** are near #315 (per-principal fair share); no new idea.
+- **CI is still the blocker.** `cargo-deny` is red on `main` (zstd advisories
+  RUSTSEC-2026-0391, -0398, -0403 among others on the 2026-12-10 run), #305 is red too, and
+  no PR has merged since 2026-10-26; this branch stacks a sixteenth day of notes. Owner's call.
+
 ## 2026-12-10
 
 Same method as 2026-12-09: repository search for stars, forks and last push, commits and tags
