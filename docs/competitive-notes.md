@@ -7,6 +7,41 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-12
+
+Same method as 2026-12-11: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous blobless clones under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-11 06:22 UTC). This branch is stacked
+on the 2026-12-11 notes, which are not on `main` yet. Saturday: no weekly table.
+
+| Repository | Stars / forks (12-11 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-12 | 11 commits (PRs #193–#204), **tag `v0.2.10`** | Release 0.2.10 is **access control**: a server given a tokens file requires scoped, expiring tokens; the client sends them, the daemon forwards them and the cache holds an upstream token. Then a client token is matched to a remote by **path prefix** (host-wide or per repository, longest wins), a server is identified by host *and* path, an architecture review was added to its roadmap, and four decision records for **a hosted offering** (license, addressing, tokens, secrets). One record decides **Apache-2.0 for the whole project** by clean-room replacement of a second contributor's files; the first such replacement (the protocol crate) landed. Still GPL-3.0 today: nothing copied. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 353 / 32 → 355 / 32 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 178 / 25 → 180 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 947 / 95 → 897 / 95 | 2026-11-22 | none | Still at `v0.4.2`. Search reports 50 fewer stars than yesterday; recorded as read. |
+| [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion) | 6 / 0 → 7 / 0 | 2026-12-10 | none | Still at `v0.2.0`. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil) | 32 / 2 | 2026-12-11 | none on the default branch | Push before the window. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-10 … 10-18 | none on the default branch | Quiet. |
+
+No new repository created after 2026-10-13 reached 5 stars since the last run; the newcomers in
+today's searches (`13Mai13/agent-vcs`, `krisyotam/scion`, `gitdeeper15/Scion`) have 0 stars.
+
+### What it means for Scion
+
+- **Access control** is no longer an area where Scion is ahead alone: graftwood now has scoped,
+  expiring tokens through every tier. Scion's Phase 7 (stateless signed tokens, per-repository
+  grants with directory scope, GitHub sign-in) still goes further; no new idea.
+- **Tokens by path prefix** solve a problem Scion does not have: a Scion token names a principal
+  and grants are per repository on the server, so one token per server is enough. Not filed.
+- **A hosted offering is being designed in writing** (decision records before code). Scion's
+  Phase 9.9 covers the hosted instance; nothing to add.
+- **Licensing may change.** If graftwood finishes its move to Apache-2.0, the GPL reason for not
+  copying goes away for it, but these notes still take no text, code or design from any project.
+- **CI is still the blocker.** `cargo-deny` has been red on `main` since 2026-10-27, #305 is red
+  too, and no PR has merged since 2026-10-26; this branch stacks a seventeenth day of notes.
+  Owner's call.
+
 ## 2026-12-11
 
 Same method as 2026-12-10: repository search for stars, forks and last push (per-repository API
