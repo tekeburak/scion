@@ -7,6 +7,39 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-13
+
+Same method as 2026-12-12: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from an anonymous blobless clone under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-12 06:21 UTC). This branch is stacked
+on the 2026-12-12 notes, which are not on `main` yet. Sunday: no weekly table.
+
+| Repository | Stars / forks (12-12 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-13 | 13 commits (PRs #206–#215), no tag (still `v0.2.10`) | The relicensing plan from yesterday is being carried out: clean-room rewrites of the engine, server and tier code, the CLI and client, the benchmark harness and the documents, one work package per PR. **The bundled web app was deleted** (about 7,400 lines); the README now points to a separate hosted web interface. The README's benchmark section was rewritten with **in-memory and durable bars against git** on synthetic 1,000- and 10,000-file repositories (clone, import, one-file commit, one-directory clone), and it says plainly where git wins (one-file commit, durable, at 10,000 files). `LICENSE` is still GPL-3.0 today: nothing copied. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 355 / 32 → 356 / 32 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 180 / 25 → 181 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 897 / 95 → 896 / 94 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion), [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion), [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged | 12-11 … 10-18 | none | Quiet. |
+
+No new repository created after 2026-10-13 reached 5 stars since the last run (the largest
+newcomers in today's searches have 4 or fewer, all seen before).
+
+### What it means for Scion
+
+- **The web UI moved out of the open-source repository** in the most active project. Scion's
+  web interface is served by the server binary itself (Phase 11); that project's web UI now lives
+  only in a hosted service, which the weekly table should note. No idea to file.
+- **Benchmarks: in-memory next to durable** is a presentation lesson: showing the
+  disk-flushing bar as the one to compare with git, next to the in-memory bar, explains what
+  durability costs. Scion's README table already measures only the durable stack (Postgres +
+  S3) on a real repository's history, so it is not a like-for-like comparison: synthetic 4 KiB
+  files against a real slice. Their import being faster than git while Scion's cold import is
+  8.4× slower is the known #168 problem (one object-store request per blob); not filed again.
+- **CI is still the blocker.** `cargo-deny` has been red on `main` since 2026-10-27 (the
+  2026-12-12 notes PR failed only on it, every other job green), #305 is red too, and no PR has
+  merged since 2026-10-26; this branch stacks an eighteenth day of notes. Owner's call.
+
 ## 2026-12-12
 
 Same method as 2026-12-11: repository search for stars, forks and last push (per-repository API
