@@ -7,6 +7,71 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-14
+
+Same method as 2026-12-13: repository search for stars, forks and last push (per-repository API
+reads stayed refused), commits and tags from anonymous blobless clones under the scratchpad.
+"Last 24 h" means commits after the previous run (2026-12-13 06:21 UTC). This branch is stacked
+on the 2026-12-13 notes, which are not on `main` yet. Monday: weekly table below.
+
+| Repository | Stars / forks (12-13 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [graftwood/graftwood](https://github.com/graftwood/graftwood) | 0 / 0 | 2026-12-14 | 3 commits (PRs #216–#218), no tag (still `v0.2.10`) | **Relicensed under Apache-2.0** (`LICENSE` now Apache-2.0), after re-authoring the last lines its relicensing check counted; then shutdown signal handlers installed on demand. No feature or benchmark change in the README. Only the current tree is Apache-2.0; earlier GPL history still exists, and these notes copy nothing either way. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 356 / 32 → 358 / 32 | 2026-10-16 | none | Quiet; stars still rising. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 181 / 25 | 2026-10-27 | none | Superseded by `graftwood/graftwood`. |
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 896 / 94 → 899 / 94 | 2026-11-22 | none | Still at `v0.4.2`. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 | 2026-12-09 | none on the default branch (last 2026-11-29) | Still at `v0.1.0`; pushes go to work branches. |
+| [RKKatakam/veil](https://github.com/RKKatakam/veil), [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft), [baz-scm/gion](https://github.com/baz-scm/gion), [nanocodexyz/nanoversion](https://github.com/nanocodexyz/nanoversion), [stigenai/scion](https://github.com/stigenai/scion), `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git`, `kianaaa19/scionhub` | unchanged (32, 24, 33, 7, 0, 0, 0, 0) | 12-11 … 10-18 | none | Quiet. |
+
+No new repository created after 2026-10-13 reached 5 stars since the last run. Today's
+searches surfaced only 0–4-star newcomers already seen, plus one 0-star repository created
+2026-12-11 that links the post (`yeisme/lares-open`); not tracked.
+
+### What it means for Scion
+
+- **Licensing.** The most active project is now Apache-2.0 like Scion. That changes nothing in
+  how these notes work: still no text, code or design taken from any project.
+- **No idea filed today.** Nothing shipped in the window that Scion lacks and has no issue for;
+  the open gaps already have issues (#265 dev server, #317 sustained land throughput, #332 git
+  export, #334 agent skill, #337 deep-history ancestry, #340 agent provenance).
+- **CI is still the blocker.** `cargo-deny` has been red on `main` since 2026-10-27, and on
+  2026-12-12 and 12-13 `fmt + clippy + test` on `main` was red as well; no PR has merged since
+  2026-10-26, and this branch stacks a nineteenth day of notes. Owner's call.
+
+### Weekly: ahead / behind (2026-12-14)
+
+From each README and docs as stated today; ✓ stated, – absent or stated as not done, ? not
+stated. Scion's column is from its own README and `docs/ROADMAP.md` on `main` (unchanged since
+2026-10-26). `graft (Y)` is `yuchenZhangTG/graft`, `graft (T)` is
+`TheDancingDeveloper-org/graft`. `nanoversion` joins the table this week (7 stars, two
+releases, a hosted live instance).
+
+| Feature | Scion | CarterT27 | graftwood | bnsd55 | stigenai | veil | graft (T) | graft (Y) | feder-cr | gion | nanoversion |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ jj-style | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ rebase + swap, line merge | ✓ | ✓ | ✓ batched | ✓ (+ revert) | ✓ | ✓ | – client only | ✓ batched |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ files + SQLite | ✓ Postgres or SQLite + files | ✓ SQLite or Postgres + S3 | ✓ Postgres/YugabyteDB + S3 | ? | ✓ SQLite + S3 | ✓ | – | ✓ directory, S3, Postgres, log store |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ? | ✓ | – | ✓ |
+| Daemon / cache tier | – (Phase 4) | ✓ | ✓ daemon + cache | ✓ | ✓ | ? | ✓ node | ✓ daemon + FUSE | ✓ | – | ✓ daemon + regional cache |
+| Git import | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ✓ | n/a | ✓ |
+| Git gateway / export | – (#332) | – | ✓ export | – | ✓ gateway | – no git interop | ✓ export | – | ? | n/a | ✓ Smart-HTTP bridge |
+| Auth | ✓ GitHub, SPs, ACLs | ✓ tokens | ✓ scoped tokens | ✓ | ✓ tokens, OIDC, ACLs | ✓ passkeys, folder ACLs | ✓ scoped tokens | ? | ✓ | ✓ forge token | ? |
+| Web UI | ✓ | ? | – moved to a hosted service | – | ✓ | ✓ | ? | ✓ | ? | – | ✓ hosted, server-rendered |
+| HTTP API | ✓ | ? | ✓ | – | ? | ? | ? | ? | ? | – | ✓ |
+| MCP / agent skill | ✓ MCP | ? | ✓ skill (no MCP) | – | ✓ MCP | ? | ✓ MCP | ? | ? | ? | ? |
+| Benchmark | ✓ single checkouts | ✓ | ✓ vs git, in-memory + durable | ✓ 50 concurrent | ✓ | ✓ 12-machine cluster | ✓ | claim only | ✓ | ✓ | ✓ row by row against the post's numbers |
+| Release | – (Phase 9) | – | ✓ v0.2.10, Apache-2.0 | ✓ v0.1.0 | ✓ v0.1.12 | – | ✓ v0.1.3 | – | ✓ v0.4.2 | ✓ v0.7.0 | ✓ v0.2.0, install script |
+
+**Ahead:** web UI, HTTP API and MCP together, served by the self-hosted server, on Postgres + S3
+with GitHub sign-in and directory ACLs. stigenai still matches most of it; graftwood dropped its
+bundled web UI this week, and nanoversion's UI is a hosted page.
+**Behind:** daemon/cache tier (9 of 10 others), a tagged release (8 of 10), git export or
+gateway (4 of 10), and **published scale numbers**: two projects now publish multi-agent land
+throughput (one per-node, one across a cluster) and a row-by-row comparison with the post's
+figures; Scion's README has a 16-writer row but no saturation figure (#317, #337 open). Change
+since 2026-12-07: nanoversion added; graftwood relicensed and moved its web UI out. The blocker
+is unchanged: `main` has not moved in seven weeks because CI is red.
+
 ## 2026-12-13
 
 Same method as 2026-12-12: repository search for stars, forks and last push (per-repository API
