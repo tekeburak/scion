@@ -261,7 +261,10 @@ mod tests {
         let store = ObjectStorage::in_memory();
         let data = b"written by the stream encoder".repeat(100);
         let id = BlobId::hash(&data);
-        let legacy = zstd::encode_all(&data[..], ZSTD_LEVEL).unwrap();
+        let mut encoder = zstd::Encoder::new(Vec::new(), ZSTD_LEVEL).unwrap();
+        encoder.include_contentsize(false).unwrap();
+        std::io::Write::write_all(&mut encoder, &data).unwrap();
+        let legacy = encoder.finish().unwrap();
         assert_eq!(
             zstd::zstd_safe::get_frame_content_size(&legacy).ok(),
             Some(None)
