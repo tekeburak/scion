@@ -49,13 +49,16 @@ async fn serve_behind_tls() -> u16 {
         .collect::<Result<Vec<_>, _>>()
         .unwrap();
     let private = PrivateKeyDer::from_pem_file(fixture("localhost.key")).unwrap();
-    let mut config =
-        ServerConfig::builder_with_provider(Arc::new(crypto::ring::default_provider()))
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_no_client_auth()
-            .with_single_cert(certs, private)
-            .unwrap();
+    // rustls deprecates its ring provider (no post-quantum key exchange). The client under
+    // test reaches ring through tonic's `tls-ring` as well; aws-lc-rs would add a C build.
+    #[allow(deprecated)]
+    let provider = crypto::ring::default_provider();
+    let mut config = ServerConfig::builder_with_provider(Arc::new(provider))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(certs, private)
+        .unwrap();
     config.alpn_protocols = vec![b"h2".to_vec()];
     let acceptor = TlsAcceptor::from(Arc::new(config));
     let proxy = TcpListener::bind("127.0.0.1:0").await.unwrap();
