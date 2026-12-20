@@ -7,6 +7,32 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-20
+
+Quiet day. The GitHub search API answered; star counts come from it, and "last 24 h" (since
+2026-12-19 06:00 UTC) from anonymous shallow fetches of default branches and tag lists.
+
+| Repository | Stars / forks (12-19 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 868 / 93 → 869 / 93 | 2026-11-22 | none | Topics now include `scion` and `version-control` next to `coding-agents`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 367 / 34 → 369 / 34 | 2026-10-16 | none | Still growing without commits; no topics set. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 185 / 25 → 185 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 → 30 / 5 | 2026-12-16 | none | Still one tag, `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Eight topics (`fuse`, `merkle-tree`, `content-addressed-storage`, `vfs`, …): the most descriptive topic set of the group. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-19, 12-18 | none | No new tag. |
+
+New since 12-19: none with stars. `LyLyTM/aidlc-scion` (0 stars, created 2026-12-17) is the
+"AI-DLC" agent-team kit noted yesterday, not a source-control implementation.
+
+### What it means for Scion
+
+- **Topics are the cheapest discovery lever.** The two most descriptive projects set 7–8
+  repository topics; Scion's topics are a repository setting the owner changes, not a file in
+  this repository. Suggested set, unchanged since 2026-10-18: `source-control`,
+  `version-control`, `monorepo`, `rust`, `postgres`, `s3`, `content-addressed-storage`,
+  `coding-agents`.
+- Nothing else changed; the 2026-12-19 conclusions stand.
+
 ## 2026-12-19
 
 First section on `main` since 2026-10-26: the daily notes PRs from 2026-10-31 to 2026-12-18
