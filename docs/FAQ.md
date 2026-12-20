@@ -39,7 +39,7 @@ sharing an id or submitting a change request for it (`scn land`). See
 
 ## Where do trees live?
 
-In the metadata database, where the reference design keeps them, since Phase 10.3. They first
+In the metadata database, where the reference design keeps them. They first
 lived in the object store, like blobs, and the real-repository benchmark showed what that cost
 (one object-store round trip per tree on import and per pointer hop on a cold `log` or
 `blame`). They stay immutable and content-addressed; blobs stay in the object store.
@@ -96,8 +96,8 @@ or on your own server:
 A seeded, hermetic simulation and fuzz targets check the server; the fuzz corpus is replayed on
 every test run. What is missing is
 listed under [What are the known limits today?](#what-are-the-known-limits-today) and, step by
-step, in [`docs/ROADMAP.md`](ROADMAP.md) (release and hosting in Phase 9, the cache tiers in
-Phase 4).
+step, in [`docs/ROADMAP.md`](ROADMAP.md) (the first tagged release and a hosted instance
+are in progress; the cache and daemon tiers come after them).
 
 ## Can I bring an existing git repository?
 
@@ -128,9 +128,10 @@ rewrites only the directories on the changed paths: one changed file at depth fo
 Partly, once warm, and well ahead under concurrent landing. The figures below come from the
 README's Benchmarks table (`scripts/bench-real`, rendered from `docs/bench-real.csv`); older
 synthetic workloads against an in-process server are in [`BENCHMARKS.md`](BENCHMARKS.md). The
-targets are set in `docs/ROADMAP.md`: import within ten times git's time (6.11); warm `log` and
+targets are set in `docs/ROADMAP.md`: import within ten times git's time; warm `log` and
 `blame` and commit + `land` at or below git's time, cold `blame` within 5× git and cold path
-`log` within 20× (6.12); and, in Phase 10, every row a multiple faster than git. Import is not
+`log` within 20×; and, at the end of the performance pass under way, every row a multiple
+faster than git. Import is not
 expected to match git, because Scion writes every blob as its own object to a remote store,
 and every tree and history page to the metadata database over the network, while git writes
 local packfiles. The comparison favours git where it can: git runs
@@ -178,7 +179,7 @@ Beyond the missing cache tiers and released binaries, these are the gaps a first
 
 They are the two pieces most teams already run and know how to operate. Postgres holds the
 metadata: changesets, refs (moved by compare-and-swap), grants, change requests, derived-data
-pointers, and the immutable trees and history pages (since Phase 10.3); the object store holds
+pointers, and the immutable trees and history pages; the object store holds
 the bulk immutable bytes, the blobs. Neither needs repository maintenance,
 and both have managed, horizontally scalable equivalents (the store is plain SQL so that
 CockroachDB stays a drop-in target, though CI does not test it yet; any S3-compatible service works for objects).
