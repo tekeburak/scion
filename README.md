@@ -64,7 +64,8 @@ Scion is that design, built on boring infrastructure:
 ## Status
 
 Scion is **alpha** software. The server, the CLI, git import and the real-repository benchmark
-work and are exercised end to end in CI on Postgres + S3. Every request needs a token
+work; CI runs the server and the CLI end to end on Postgres + S3 and git import against the
+in-memory stores, and the benchmark runs by hand with `scripts/bench-real`. Every request needs a token
 signed by the server and a role in the repository it touches, optionally limited to a
 directory; people sign in with GitHub (`scn login`) and services use tokens from the
 operator. Landing goes through change requests and a serial
