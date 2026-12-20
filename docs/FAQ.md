@@ -140,7 +140,8 @@ sparse clone, its normal case.
 
 The measurements, medians of three runs on the 600-commit slice `scripts/bench-real` imports
 (4 vCPU, the compose Postgres + RustFS stack, one fresh bucket per run, the run behind the
-README table, taken on 2026-10-24 after 10.9 pipelined the land worker): a cold import, into
+README table, taken on 2026-10-24 once the land worker rebased the next request while the
+previous one landed): a cold import, into
 an empty bucket, takes 11,629 ms against git's 1,386 ms (8.4×), where the object store's write
 rate is the bound, within the 10× criterion; a warm import, with the objects already stored,
 takes 2,580 ms against 1,365 ms (1.9×). The README quotes the cold row. A full clone takes
