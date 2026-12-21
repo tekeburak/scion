@@ -312,7 +312,7 @@ def changeset_svg():
     # crates/scion-derived/src/root_tree.rs::rewritten_nodes_bounded_by_depth_not_file_count
     b.append(box(64, 666, 560, 90, stroke=GREEN, r=12))
     b.append(t(88, 702, "One change in a 2,500-file tree rewrites 5 tree nodes:", 18, TEXT, 600))
-    b.append(t(88, 730, "the directories on its path (test-asserted, scion-derived)", 16, MUTED))
+    b.append(t(88, 730, "the root and the 4 directories on its path (test-asserted)", 16, MUTED))
     return svg(h, "The shape of a Scion changeset, its file changes, blobs and derived data", b)
 
 
