@@ -7,6 +7,33 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-21
+
+Quiet day. The GitHub search API answered; star counts and topics come from it, and "last 24 h"
+(since 2026-12-20 06:00 UTC) from anonymous shallow fetches of default branches and tag lists.
+
+| Repository | Stars / forks (12-20 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 869 / 93 → 870 / 94 | 2026-11-22 | none | Topics unchanged (seven, including `scion`). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 369 / 34 → 370 / 34 | 2026-12-20 (per search) | none visible | The search API's push date moved to 2026-12-20, but neither of its two branches (`main`, `hosting`) has a commit after 2026-10-17; the first screen is still the independence note, a star-history chart, then a benchmark table. No tag, no topics. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 185 / 25 → 185 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 30 / 5 → 31 / 5 | 2026-12-16 | none | Still one tag, `v0.1.0`; nine topics. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-19, 12-18 | none | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git` | 4, 3, 0, 0 | 10-14, 10-17, 10-18, 12-10 | none | Quiet. |
+
+New since 12-20: none. Searches for repositories created after 2026-12-19 matching "scion",
+"openscion" or "redesigning source control" returned nothing.
+
+### What it means for Scion
+
+- **Scion's topics are now set** (seven: `ai-agents`, `coding-agents`, `grpc`, `monorepo`,
+  `rust`, `source-control`, `version-control`), closing the gap noted on 2026-12-20. Still
+  missing from the set suggested then: `postgres`, `s3`, `content-addressed-storage`; the two
+  most descriptive competitor sets both name their storage model. A repository setting for
+  the owner, not a file change.
+- Nothing else changed; the 2026-12-19 conclusions stand.
+
 ## 2026-12-20
 
 Quiet day. The GitHub search API answered; star counts come from it, and "last 24 h" (since
