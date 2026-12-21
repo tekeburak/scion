@@ -153,7 +153,7 @@ not a patch.
 | Other derived objects (blame nodes) | object store, pointer in `derived` | `blobs/{id}` |
 | Refs | metadata DB (`refs`) | `(repo, name)` |
 | Grants | metadata DB (`grants`) | `(repo, principal, path_prefix)` → role |
-| Snapshot manifests (Phase 4, planned) | object store | `snapshots/{repo}/{changeset}.manifest` |
+| Snapshot manifests (planned) | object store | `snapshots/{repo}/{changeset}.manifest` |
 
 Everything in the object store and in the `trees` and `pages` tables is immutable, addressed
 by hash and append-only: a row is inserted once (`ON CONFLICT DO NOTHING`) and never updated
@@ -167,11 +167,11 @@ both read the same). Garbage collection is a non-goal for now.
 The reference design keeps trees in the metadata database (Spanner) next to changesets and
 refs. Scion first kept them in the object store, so that a tree could ride the same
 daemon → cache → server path as a blob and the metadata database stayed small. The real
-benchmark (Phase 6.9–6.13) showed the cost: a commit writes one object per rewritten tree and
+benchmark showed the cost: a commit writes one object per rewritten tree and
 history page, an import pays one object-store round trip per tree, and a cold `log` or `blame`
-pays one per pointer hop. Since Phase 10.3 trees and history pages live in the metadata
-database, as the reference design has them, each batch of them written in one statement: they
-are still immutable and content-addressed (the canonical encoding and the golden fixtures do
+pays one per pointer hop. Since the performance work, trees and history pages live in the
+metadata database, as the reference design has them, each batch of them written in one
+statement: they are still immutable and content-addressed (the canonical encoding and the golden fixtures do
 not change), the tiers still cache them by id, and blobs stay one immutable object each in the
 object store.
 
@@ -291,5 +291,5 @@ file outside `.scn/` that the index does not know is untracked unless it was add
 ## Generation numbers
 
 Every changeset row stores `generation = max(parent.generation) + 1` (roots are 0). Together with
-the phase-2 skip-list index this bounds ancestry and merge-base queries without walking the whole
+the skip-list index this bounds ancestry and merge-base queries without walking the whole
 graph.
