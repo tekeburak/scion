@@ -71,9 +71,10 @@ always-online clients: `scion-types` (ids, changesets, a hand-written canonical 
 with BLAKE3, frozen golden-hash fixtures), `scion-store` (Postgres and S3 behind two small
 traits, plus an in-memory implementation for tests), `scion-derived` (root trees, path history,
 blame, skip lists), `scion-core` and `scion-diff3` (diff, merge-base, rebase, three-way merge),
-`scion-server` (tonic gRPC, the land worker), `scion-web` (server-rendered pages with `maud`
+`scion-proto` (the gRPC schema), `scion-server` (tonic gRPC, the land worker), `scion-web` (server-rendered pages with `maud`
 and an HTTP/JSON API on `axum`, no JavaScript build), `scion-mcp` (an MCP server on `rmcp`),
-`scion-ingest` (git importer with `gix`), `scion-sim` and the `scn` CLI. A `v*` tag builds
+`scion-ingest` (git importer with `gix`), `scion-sim`, and `scion-client` (the working-copy
+library) behind the `scn` CLI. A `v*` tag builds
 static musl binaries for `x86_64` and `aarch64` Linux and `scn` for macOS, all cross-compiled
 on Linux runners. It is an independent Apache-2.0 project inspired by Anthropic's post
 "Redesigning source control at Anthropic"
