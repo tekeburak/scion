@@ -34,6 +34,42 @@ New since 12-20: none. Searches for repositories created after 2026-12-19 matchi
   the owner, not a file change.
 - Nothing else changed; the 2026-12-19 conclusions stand.
 
+### Second reading (06:20 UTC) and weekly ahead / behind
+
+A second run today, four and a half hours after the first: search returned the same star, fork
+and push figures for every tracked repository, and no branch or tag moved (anonymous
+`ls-remote`). New repositories created after 2026-12-19: one unrelated phone-recovery project
+that shares the name. No issue opened.
+
+Monday table, last taken 2026-10-26 (now in the one-line summary below). Columns that the
+2026-12-19 reading did not change are carried over; `?` means the README and docs do not say.
+The two projects named "graft" are told apart by owner.
+
+| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | kianaaa19 | stigenai | graft (TheDancingDeveloper-org) | graft (yuchenZhangTG) | feder-cr |
+|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ server-side merge | ✓ |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files | ✓ SQLite + files, Postgres | ✓ SQLite | ✓ SQLite or Postgres + S3 | ? | ✓ SQLite or S3 / GCS + Spanner | ✓ SQLite or Postgres + object store |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ✓ |
+| Daemon / cache tier | – planned | ✓ | ✓ | ✓ | – | ✓ | ✓ node | ✓ `graftd` + FUSE | ✓ |
+| Git import | ✓ | ✓ | ? | ✓ | ? | ? | ✓ | ? | ✓ shadow mode |
+| Git gateway | – non-goal | – | – | – | – | ✓ | – export only | – | ? |
+| Auth | ✓ GitHub, service principals, directory ACLs | ✓ tokens | ? | ✓ tokens, tickets | ✓ passwords, tokens | ✓ tokens, OIDC / GitHub, organizations | ✓ tokens | ? | ✓ per-agent tokens |
+| Web UI | ✓ | ? | ✓ | ? | ✓ | ✓ browse pages | ? | ✓ with code search | ? |
+| HTTP API | ✓ | ? | ✓ | ? | ✓ | ? | ? | ? | ? |
+| MCP | ✓ | ? | ? | ? | – | ✓ | ✓ (+ LSP) | ? | ? |
+| Benchmark | ✓ published method | ✓ | ✓ | ✓ | – | ✓ third-party suite | ✓ | claim only (< 50 ms workspace) | ✓ concurrent writers |
+| Release | – in progress | – | – | ✓ `v0.1.0` | – | ✓ `v0.1.12` | ✓ `v0.1.3` | – | ✓ `v0.4.2` |
+
+**Ahead:** still the only project with web UI, HTTP API and MCP together, GitHub sign-in and
+directory ACLs, on Postgres + S3 with a published benchmark method. The lead is narrower than on
+2026-10-26: `stigenai/scion` (0 stars) now states browse pages, MCP, OIDC / GitHub sign-in and
+Postgres + S3; it does not state an HTTP API or directory-scoped grants.
+**Behind:** release, from three tagged projects to four (`bnsd55/openscion` joined), with the
+version-skew page that came with it (#356, #281); daemon / cache tier, from six projects to
+seven (the newcomer's headline is fast writable workspaces; #295 is Scion's first step);
+first-try weight (#265). Nothing in the table is new enough to justify a new issue.
+
 ## 2026-12-20
 
 Quiet day. The GitHub search API answered; star counts come from it, and "last 24 h" (since
