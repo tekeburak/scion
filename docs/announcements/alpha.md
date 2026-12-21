@@ -1,15 +1,17 @@
 # Announcement drafts: the alpha (self-hosting, web interface, agent API, current benchmark)
 
-**Status: draft. Not posted anywhere.** Written after Phase 9.8 (#187) merged and checked
-against main after Phase 10.9 (#211), the latest merged step: on top of
+**Status: draft. Not posted anywhere.** Checked against main on 2026-12-21; the last change
+to the code it describes (#211) has the land worker rebase the next change request while the
+previous one lands. On top of
 access control, the hermetic simulation and the fuzz targets, Scion now has a web interface
 where writers land change requests, an HTTP/JSON API, an MCP server for agents, release
 binaries and a server image built on a `v*` tag (none tagged yet), an install script, `https://`
 from `scn`, and a production compose profile behind TLS. It is the only announcement draft;
-the earlier MVP and first-benchmark drafts were removed because their numbers were out of date.
+earlier drafts were removed because their numbers were out of date.
 Every number below is a median from the README's [Benchmarks](../../README.md#benchmarks)
-table (`docs/bench-real.csv`, the run re-taken in #211 with Phase 10.9's pipelined land worker,
-three runs, 2026-10-24); re-check them against the README before posting. Like the README,
+table (`docs/bench-real.csv`, the run re-taken in #211 once the land worker prepared the next
+request during a land, three runs, 2026-10-24); re-check them against the README before
+posting. Like the README,
 these drafts describe the benchmark slice without naming the project it comes from.
 
 ## Show HN
