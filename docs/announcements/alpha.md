@@ -39,8 +39,9 @@ credits with pioneering many of the techniques it describes.
 What is different from git: a commit is created on the server, so there is no push, no
 packfile and no repository maintenance. A changeset records only the files that changed
 against its first parent; trees, path history, blame and the ancestry skip list are derived
-data, so a commit costs what it changes (one changed file in a 2,500-file tree rewrites 5 tree
-nodes, which a test asserts). The only server refs are `main` and `release/*`; work in progress
+data, so a commit costs what it changes (one changed file four directories deep in a 2,500-file
+tree rewrites 5 tree nodes, the root and the four directories on its path, which a test
+asserts). The only server refs are `main` and `release/*`; work in progress
 is an anonymous head. A seeded, hermetic simulation runs many clients landing, merging and
 reverting while land workers stop and the server restarts, and checks that `main` stays linear
 and nothing landed is lost or written twice. To run your own, `deploy/compose.prod.yml` brings
