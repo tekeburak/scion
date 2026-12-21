@@ -47,8 +47,9 @@ Scion is that design, built on boring infrastructure:
   maintenance, no materialized copy of the repository on any server.
 - **A commit costs what it changes.** A changeset records only the files it changed against its
   first parent. Directory trees, path history, blame and the ancestry index are *derived data*,
-  computed from that and replaceable without a client change. One changed file in a 2,500-file
-  tree rewrites five tree nodes: the directories on its path.
+  computed from that and replaceable without a client change. One changed file four
+  directories deep in a 2,500-file tree rewrites five tree nodes: the root and the four
+  directories on its path.
 - **Thin, sparse clients.** A working copy holds the directories you asked for; everything
   else is fetched by immutable id, so every object request names content that never changes
   and any tier can answer it from cache. Today clients fetch from the server directly; the

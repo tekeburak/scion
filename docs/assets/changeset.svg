@@ -68,5 +68,5 @@
 <path d="M624,586 C674,586 640,600 694,600" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-dasharray="10 7" marker-end="url(#a-violet)"/>
 <rect x="64" y="666" width="560" height="90" rx="12" fill="#151d2e" stroke="#4ade80" stroke-width="2"/>
 <text x="88" y="702" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" fill="#e8edf5" font-weight="600" text-anchor="start">One change in a 2,500-file tree rewrites 5 tree nodes:</text>
-<text x="88" y="730" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">the directories on its path (test-asserted, scion-derived)</text>
+<text x="88" y="730" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">the root and the 4 directories on its path (test-asserted)</text>
 </svg>
