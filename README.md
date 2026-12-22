@@ -563,6 +563,9 @@ cargo clippy --workspace --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 # dependency bans, licenses, sources and advisories (cargo install cargo-deny --locked)
 cargo deny check bans licenses sources advisories
+# the figures in docs/assets/ and the Benchmarks table are generated; after editing
+# scripts/render-assets.py or docs/bench-real.csv, re-render and check they are up to date
+python3 scripts/render-assets.py && python3 scripts/render-assets.py --check
 
 # fuzzing needs a nightly toolchain and cargo-fuzz:
 #   rustup toolchain install nightly && cargo +nightly install cargo-fuzz --locked
@@ -584,8 +587,11 @@ cargo test -p scn --features integration --test e2e_stack   # scn + scion-server
 scripts/bench-real 3
 ```
 
-CI runs the same commands on Linux, on self-hosted runners (the header of
-`.github/workflows/ci.yml` says how they behave); macOS is covered by developing on it.
+CI runs the formatting, lint, test, doc, integration, fuzz, install-script and dependency
+checks above on Linux, on self-hosted runners (the header of `.github/workflows/ci.yml` says
+how they behave), and the release workflow runs the production compose profile end to end;
+the figure check, the benchmark and the MCP inspector are run by hand. macOS is covered by
+developing on it.
 Every change lands through a pull request from within the project; issues and pull requests
 from outside it are not accepted ([`CONTRIBUTING.md`](CONTRIBUTING.md)). The working rules every
 change is reviewed against are in [`CLAUDE.md`](CLAUDE.md).
