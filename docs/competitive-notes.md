@@ -7,6 +7,33 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-22
+
+Quiet day. The GitHub search API answered (direct repository lookups for other owners are not
+available to this routine); star counts, push dates and topics come from search, and tags from
+anonymous `ls-remote`.
+
+| Repository | Stars / forks (12-21 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 870 / 94 → 871 / 95 | 2026-11-22 | none | Topics unchanged. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 370 / 34 → 370 / 34 | 2026-12-20 (per search) | none | Still no tag, no topics. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 185 / 25 → 187 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. Two stars without a push. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-16 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-19, 12-18 | none | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git` | 4, 3, 0, 1 | 10-14, 10-17, 10-18, 12-10 | none | `yumaitau/yuma-agent-git` gained its first star. |
+
+New since 12-21: none. Searches for repositories created after 2026-12-19/20 matching "scion",
+"openscion", "redesigning source control" or "source control anthropic" returned only unrelated
+projects (a website redirect, a game mod, voice assistants).
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-19 conclusions and the 2026-12-21 weekly table stand. Scion's
+  topics are still the seven set on 2026-12-21; `postgres`, `s3` and
+  `content-addressed-storage` remain the suggested additions (a repository setting for the
+  owner).
+
 ## 2026-12-21
 
 Quiet day. The GitHub search API answered; star counts and topics come from it, and "last 24 h"
