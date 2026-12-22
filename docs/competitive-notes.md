@@ -7,6 +7,56 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-22
+
+Quiet day. The GitHub search API answered (direct repository lookups for other owners are not
+available to this routine); star counts, push dates and topics come from search, and tags from
+anonymous `ls-remote`.
+
+| Repository | Stars / forks (12-21 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 870 / 94 → 871 / 95 | 2026-11-22 | none | Topics unchanged. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 370 / 34 → 370 / 34 | 2026-12-20 (per search) | none | Still no tag, no topics. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 185 / 25 → 187 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. Two stars without a push. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-16 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-19, 12-18 | none | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git` | 4, 3, 0, 1 | 10-14, 10-17, 10-18, 12-10 | none | `yumaitau/yuma-agent-git` gained its first star. |
+
+New since 12-21: none. Searches for repositories created after 2026-12-19/20 matching "scion",
+"openscion", "redesigning source control" or "source control anthropic" returned only unrelated
+projects (a website redirect, a game mod, voice assistants).
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-19 conclusions and the 2026-12-21 weekly table stand. Scion's
+  topics are still the seven set on 2026-12-21; `postgres`, `s3` and
+  `content-addressed-storage` remain the suggested additions (a repository setting for the
+  owner).
+
+### Second reading (16:40 UTC): one project not tracked before
+
+Same star, fork, push and tag figures for every row above. A search for repositories whose
+description names "redesigning source control" surfaced one project these notes had never
+listed, though it predates them:
+
+| Repository | Stars / forks | Created / last commit | License | Noted |
+|---|---|---|---|---|
+| [VishiATChoudhary/graft](https://github.com/VishiATChoudhary/graft) | 1 / 1 | 2026-10-13 / 2026-10-13 | Apache-2.0 | Go. Tags `v0.1.1`, `v0.1.2`. Five topics (`ai-agents`, `git`, `go`, `monorepo`, `version-control`). First screen: a bold one-line tagline, an independence note in a block quote, one paragraph on why Git's full-clone assumption no longer fits, then eight bold-lead bullets, one per design idea. It ends with a pointer to a design document that "maps each part of the post to code". No figure, no badge, no benchmark chart. |
+
+It is the third project named "graft"; tell them apart by owner. Inactive since its first day.
+
+### What it means for Scion (second reading)
+
+- **Map the post to the docs.** The one technique worth noting is a document that walks the
+  reference post section by section and points at where each part lives. Scion's FAQ already
+  says how Scion relates to the post. A short "post section → Scion doc / status" table in
+  `docs/ARCHITECTURE.md` would answer "how much of the design is built?" in one look, and say
+  "planned" where that is the truth (daemon and cache tiers). A candidate for a later docs PR,
+  not an issue.
+- Nothing else changes; the weekly table stands, with one more column's worth of "–" for the
+  daemon tier (this project's `gft mount` is a claim in its README, not checked here).
+
 ## 2026-12-21
 
 Quiet day. The GitHub search API answered; star counts and topics come from it, and "last 24 h"
