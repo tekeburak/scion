@@ -59,7 +59,7 @@ Scion is that design, built on boring infrastructure:
   nothing to push and no merge queue to wait in.
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" width="800" alt="Architecture: clients send control-plane RPCs to scion-server; objects flow daemon to cache to server; the server stores metadata in Postgres and objects in an S3-compatible store">
+  <img src="docs/assets/architecture.svg" width="800" alt="Architecture: clients send control-plane RPCs to scion-server; objects flow daemon to cache to server, where the daemon and cache tiers are planned and clients reach the server directly today; the server stores metadata in Postgres and objects in an S3-compatible store">
 </p>
 
 ## Status
