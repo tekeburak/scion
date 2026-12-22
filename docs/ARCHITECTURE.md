@@ -7,6 +7,21 @@ reference design" is the internal system Anthropic describes in
 which inspired Scion; [the FAQ](FAQ.md#how-does-scion-relate-to-anthropics-post) says where
 Scion follows it and where it departs.
 
+**Contents:**
+
+- [Principles](#principles)
+- [Components](#components)
+  - [Two planes, one object protocol](#two-planes-one-object-protocol)
+  - [Storage](#storage)
+  - [Derived data](#derived-data)
+  - [Landing changes](#landing-changes)
+  - [Snapshots and seeding](#snapshots-and-seeding)
+  - [Identity and access](#identity-and-access)
+  - [Performance bar](#performance-bar)
+  - [Web interface and agent API](#web-interface-and-agent-api)
+  - [Ingestion](#ingestion)
+- [Non-goals (first 12 months)](#non-goals-first-12-months)
+
 ## Principles
 
 1. **Clients are always online.** The client never needs a complete copy of the repository; it
