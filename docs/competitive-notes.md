@@ -34,6 +34,29 @@ projects (a website redirect, a game mod, voice assistants).
   `content-addressed-storage` remain the suggested additions (a repository setting for the
   owner).
 
+### Second reading (16:40 UTC): one project not tracked before
+
+Same star, fork, push and tag figures for every row above. A search for repositories whose
+description names "redesigning source control" surfaced one project these notes had never
+listed, though it predates them:
+
+| Repository | Stars / forks | Created / last commit | License | Noted |
+|---|---|---|---|---|
+| [VishiATChoudhary/graft](https://github.com/VishiATChoudhary/graft) | 1 / 1 | 2026-10-13 / 2026-10-13 | Apache-2.0 | Go. Tags `v0.1.1`, `v0.1.2`. Five topics (`ai-agents`, `git`, `go`, `monorepo`, `version-control`). First screen: a bold one-line tagline, an independence note in a block quote, one paragraph on why Git's full-clone assumption no longer fits, then eight bold-lead bullets, one per design idea. It ends with a pointer to a design document that "maps each part of the post to code". No figure, no badge, no benchmark chart. |
+
+It is the third project named "graft"; tell them apart by owner. Inactive since its first day.
+
+### What it means for Scion (second reading)
+
+- **Map the post to the docs.** The one technique worth noting is a document that walks the
+  reference post section by section and points at where each part lives. Scion's FAQ already
+  says how Scion relates to the post. A short "post section → Scion doc / status" table in
+  `docs/ARCHITECTURE.md` would answer "how much of the design is built?" in one look, and say
+  "planned" where that is the truth (daemon and cache tiers). A candidate for a later docs PR,
+  not an issue.
+- Nothing else changes; the weekly table stands, with one more column's worth of "–" for the
+  daemon tier (this project's `gft mount` is a claim in its README, not checked here).
+
 ## 2026-12-21
 
 Quiet day. The GitHub search API answered; star counts and topics come from it, and "last 24 h"
