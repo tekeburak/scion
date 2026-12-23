@@ -7,6 +7,24 @@ disagree, that is a bug in one of them and must be fixed before anything else.
 [*Redesigning source control at Anthropic*](https://www.anthropic.com/research/redesigning-source-control);
 see [the FAQ](FAQ.md#how-does-scion-relate-to-anthropics-post).
 
+**Contents:**
+
+- [Identifiers](#identifiers)
+- [Paths](#paths)
+- [Canonical encoding](#canonical-encoding)
+  - [Primitives](#primitives)
+  - [Changeset (`SCCS`, version 1)](#changeset-sccs-version-1)
+  - [Tree (`SCTR`, version 1)](#tree-sctr-version-1)
+  - [Worked example](#worked-example)
+  - [Changing the format](#changing-the-format)
+- [Where things live](#where-things-live)
+  - [Trees in the metadata database](#trees-in-the-metadata-database)
+- [Repositories](#repositories)
+- [Grants](#grants)
+- [Refs and anonymous heads](#refs-and-anonymous-heads)
+- [The working copy](#the-working-copy)
+- [Generation numbers](#generation-numbers)
+
 ## Identifiers
 
 All ids are 32-byte BLAKE3 digests, rendered as 64 lowercase hex characters.
