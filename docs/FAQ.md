@@ -27,6 +27,18 @@ own canonical encoding, never a protobuf encoding, and the server accepts no ref
 Spanner. The post credits Meta's Mononoke with pioneering many of the techniques it describes;
 Scion's changeset follows Mononoke's bonsai changeset model.
 
+The same comparison, part by part:
+
+| Part of the reference design | In Scion | Status |
+|---|---|---|
+| Authoritative server over a metadata database and an object store | `scion-server` on Postgres (the reference design uses Spanner) and an S3-compatible store ([storage](ARCHITECTURE.md#storage)) | available |
+| Changesets that record only what changed against the first parent | Same rule, bonsai model ([data model](DATA_MODEL.md#changeset-sccs-version-1)) | available |
+| Content ids | BLAKE3 over Scion's own canonical encoding, never a protobuf encoding ([identifiers](DATA_MODEL.md#identifiers)) | available, differs |
+| Trees and history as derived data | Trees, path history, blame and skip lists derived on the server ([derived data](ARCHITECTURE.md#derived-data)) | available |
+| Sparse thin clients | `scn clone --sparse`; the server answers history and blame | available |
+| Cache hierarchy in front of the server | Regional cache and per-node daemon, seeded from snapshot manifests ([snapshots](ARCHITECTURE.md#snapshots-and-seeding)) | planned |
+| A single `main` | `main` plus `release/*`, and no other server ref ([branches](#why-are-there-no-branches)) | available, differs |
+
 ## Why are there no branches?
 
 Server refs are only `main` and `release/*`. Everything else is an **anonymous head**: a
