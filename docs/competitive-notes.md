@@ -7,6 +7,31 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-23
+
+Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
+available to this routine); tags from anonymous `ls-remote`.
+
+| Repository | Stars / forks (12-22 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 871 / 95 | 2026-11-22 | none | Unchanged. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 370 / 34 → 372 / 34 | 2026-12-20 | none | Two stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 187 / 25 → 189 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-16 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-23, 12-23 | pushes, no new tag | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-22: none with five or more stars. Searches for repositories created after
+2026-12-20 matching "scion", "redesigning source control" or "source control anthropic"
+returned only unrelated projects (a personal site, an OS package set, a network-architecture
+course project, a game mod).
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-21 weekly table and the 2026-12-22 "map the post to the docs"
+  idea stand. No issue opened.
+
 ## 2026-12-22
 
 Quiet day. The GitHub search API answered (direct repository lookups for other owners are not
