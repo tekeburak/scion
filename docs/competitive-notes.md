@@ -7,6 +7,32 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-24
+
+Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
+available to this routine); tags from anonymous `ls-remote`, branches from a blobless clone
+in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 839 / 93 | 2026-11-22 | none | Search reports 32 fewer stars and 2 fewer forks with no push; likely a count correction on GitHub's side. Watch tomorrow. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 373 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. Stars keep coming without pushes. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | a dependency-bot branch only | `main` unchanged since 2026-11-29; still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-23, 12-23 | pushes, no new tag | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-20 matching "scion source control", "scion monorepo", "scion anthropic",
+"redesigning source control" or "agent monorepo source control" returned nothing. A
+10-star `scion` repository created 2026-11-24 is an unrelated macOS-compatibility layer.
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-21 weekly table and the 2026-12-22 "map the post to the docs"
+  idea stand. No issue opened. Next weekly table: Monday 2026-12-28.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
