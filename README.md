@@ -267,7 +267,8 @@ from `scion-server token sp:<name> --ttl <duration>` in `SCN_TOKEN` instead.
 ```sh
 cd demo                                    # the working copy from above; you are its admin
 scn access grant github:<login> writer --path docs
-scn access list                            # sp:dev admin on demo, github:<login> writer on demo:docs/
+scn access list                            # anyone reader on demo, github:<login> writer
+                                           # on demo:docs/, sp:dev admin on demo
 cd ..
 
 # the second person, in a shell without SCN_TOKEN
