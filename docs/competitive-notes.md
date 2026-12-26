@@ -7,6 +7,34 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-26
+
+Quiet day; Saturday, so no weekly table. Figures from the GitHub search API (direct lookups for
+other owners are still refused to this routine); tags from anonymous `ls-remote`; commit titles
+from the commit search API.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 841 / 93 | 2026-11-22 | none | Lost 30 stars and 2 forks without a push, most likely accounts removed by GitHub. Latest tag still `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 376 / 34 | 2026-12-20 | none | Four stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | a push; no default-branch commit found by search | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-25 | one merge: TLS moved to a post-quantum-capable crypto backend | Latest tag still `v0.1.12`. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-23 | push, no new tag | Latest tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion", "redesigning source control", "scion monorepo", "scion anthropic"
+or "source control anthropic" returned only unrelated projects (a course project, an OS package
+set, an asset tracker, an editor-panel extension).
+
+### What it means for Scion
+
+- Nothing changed in features, releases or benchmarks; the 2026-12-21 weekly table and the
+  2026-12-22 "map the post to the docs" idea stand. No issue opened. The next weekly table is
+  due Monday 2026-12-28.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
