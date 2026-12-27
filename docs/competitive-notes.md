@@ -7,6 +7,36 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-27
+
+Quiet day; Sunday, so no weekly table (next one Monday 2026-12-28). Figures from the GitHub
+search API; tags from anonymous `ls-remote`; commit and PR titles from the search API. The
+2026-12-24 … 2026-12-26 sections are in the still-open notes PRs (#381–#383), held because
+`main`'s CI is red on a rustfmt change (see #383); today's comparison uses the 12-26 figures.
+
+| Repository | Stars / forks (12-26 → today) | Last push | Since 12-26 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 841 / 93 → 841 / 93 | 2026-11-22 | none | Unchanged. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 376 / 34 → 376 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 191 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-27 | PR merged: changeset prefixes need 12 characters; PR open: blame keeps a parent whose exact file a merge took | Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 1 / 0 | 2026-12-26 | one commit: security bump of its web worker's bundler | No tag. |
+| `TheDancingDeveloper-org/graft`, `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 0, 4, 3, 0, 1 | 10-14 … 12-23 | none | Latest `graft` tag still `v0.1.3`. |
+
+New since 12-26: none with five or more stars. Two zero-star repositories created 2026-12-26
+(`AgenticCore/scion-orchard-js`, `AgenticCore/scion-orchard-rs`, an agent-oversight CLI)
+match "scion" by name only. Other searches ("redesigning source control"; "scion" with
+"monorepo", "source control" or "anthropic", ≥ 5 stars) returned only projects already listed.
+
+### What it means for Scion
+
+- Nothing changed in features, releases or benchmarks; the 2026-12-21 weekly table and the
+  2026-12-22 "map the post to the docs" idea stand. No issue opened.
+- Unique-prefix length for changeset ids is now a setting in one project (12 characters); a
+  small usability detail, not an idea worth an issue.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
