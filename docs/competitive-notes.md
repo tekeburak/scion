@@ -7,6 +7,65 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-28
+
+Quiet day; Monday, so the weekly table follows. Figures from the GitHub search API (direct
+lookups for other owners are not available to this routine); tags from anonymous `ls-remote`;
+PR titles from the search API. The 2026-12-24 … 2026-12-27 sections are still in the open notes
+PRs (#381–#384), held because `main`'s CI is red: `fmt + clippy + test` fails `cargo fmt
+--check` on one route line in the server's HTTP API module. Today's comparison uses the 12-27
+figures.
+
+| Repository | Stars / forks (12-27 → today) | Last push | Since 12-27 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 841 / 93 → 843 / 93 | 2026-11-22 | none | Still drifting around 840 (871 on 12-23). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 376 / 34 → 377 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 191 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Repository description now claims workspaces in under 30 ms (the README claim read on 12-19 was under 50 ms); no code pushed since 11-05, no method published. |
+| `stigenai/scion` | 0 / 0 | 2026-12-28 | PRs opened: land-path SDK calls repeated after a lost connection; fixed arrays in its git delta scans; credentials from option values kept out of errors and logs; last bytes delivered at close. PR closed: the blame fix seen open on 12-27. | Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git`, `TheDancingDeveloper-org/graft`, `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 1, 0, 4, 3, 0, 1 | 10-14 … 12-26 | none | Latest `graft` tag still `v0.1.3`. |
+
+New since 12-27: none with five or more stars. Search hits created 2026-12-27/28 share the
+name only (the agent-oversight CLI pair seen yesterday, a companion for another product called
+Scion, an empty repository, a game page). "redesigning source control" still matches only
+`bnsd55/openscion`.
+
+### Weekly ahead / behind
+
+Last taken 2026-12-21 (above). No README or doc read this week changed a cell; the only edit is
+the `yuchenZhangTG/graft` benchmark claim. `?` means the README and docs do not say.
+
+| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | kianaaa19 | stigenai | graft (TheDancingDeveloper-org) | graft (yuchenZhangTG) | feder-cr |
+|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ server-side merge | ✓ |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files | ✓ SQLite + files, Postgres | ✓ SQLite | ✓ SQLite or Postgres + S3 | ? | ✓ SQLite or S3 / GCS + Spanner | ✓ SQLite or Postgres + object store |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ✓ |
+| Daemon / cache tier | – planned | ✓ | ✓ | ✓ | – | ✓ | ✓ node | ✓ `graftd` + FUSE | ✓ |
+| Git import | ✓ | ✓ | ? | ✓ | ? | ? | ✓ | ? | ✓ shadow mode |
+| Git gateway | – non-goal | – | – | – | – | ✓ | – export only | – | ? |
+| Auth | ✓ GitHub, service principals, directory ACLs | ✓ tokens | ? | ✓ tokens, tickets | ✓ passwords, tokens | ✓ tokens, OIDC / GitHub, organizations | ✓ tokens | ? | ✓ per-agent tokens |
+| Web UI | ✓ | ? | ✓ | ? | ✓ | ✓ browse pages | ? | ✓ with code search | ? |
+| HTTP API | ✓ | ? | ✓ | ? | ✓ | ? | ? | ? | ? |
+| MCP | ✓ | ? | ? | ? | – | ✓ | ✓ (+ LSP) | ? | ? |
+| Benchmark | ✓ published method | ✓ | ✓ | ✓ | – | ✓ third-party suite | ✓ | claim only (< 30 ms workspace) | ✓ concurrent writers |
+| Release | – in progress | – | – | ✓ `v0.1.0` | – | ✓ `v0.1.12` | ✓ `v0.1.3` | – | ✓ `v0.4.2` |
+
+**Ahead:** unchanged — the only project with web UI, HTTP API and MCP together, GitHub sign-in
+and directory ACLs, on Postgres + S3 with a published benchmark method.
+**Behind:** unchanged — release (four projects tagged; #356, #281), daemon / cache tier (seven
+projects; #295), first-try weight (#265). A red `main` since 2026-12-23 also keeps Scion's own docs
+from landing, which is the more urgent gap this week.
+
+### What it means for Scion
+
+- No feature, release or benchmark moved; no issue opened (the newest claim is a faster number
+  without a method, and #295 / #345 already cover workspaces and benchmarks).
+- One project keeps credentials given as option values out of error messages and logs; worth a
+  glance at how `scn` and `scion-server` print option errors, too small for an issue.
+- `main` needs the one-line `cargo fmt --all` fix before any of the five notes PRs can merge.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
