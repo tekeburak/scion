@@ -7,6 +7,37 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-29
+
+No runs since 2026-12-23, so "last 24 h" below covers 12-23 → today. Figures from the GitHub
+search API (direct lookups for other owners are still unavailable to this routine). Tags come
+from anonymous `ls-remote` and commit titles from shallow anonymous clones in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 842 / 93 | 2026-11-22 | none | Lost 29 stars without a push. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 378 / 34 | 2026-12-20 | none | Six stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | one dependency-bump commit (23 cargo updates) | Still `v0.1.0`. README unchanged in substance. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-29 | about 15 commits | Work on not printing S3 endpoints, leader URLs or credentials in errors and logs, and on the SDK retrying safe land-path calls after a lost connection. Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 1 / 0 | 2026-12-26 | one security dependency bump | No tag. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-23 | none after 12-23 06:00 | Latest tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 4, 3, 0, 1 | 10-14 … 10-18 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion" or "redesigning source control" returned only unrelated
+projects (game and tabletop projects, OS package sets, a companion tool for an unrelated
+agent product of the same name). The broader "scion" + "source control" / "monorepo" /
+"anthropic" searches since 2026-10-13 found no new names at five stars or more.
+
+### What it means for Scion
+
+- Quiet week. No benchmark claims, releases or roadmap changes. The 2026-12-21 weekly table
+  stands; the next one is due Monday 2027-01-04.
+- The one active small project's theme, keeping configured URLs and credentials out of error
+  text, is general hygiene, not a feature gap. No issue opened.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
