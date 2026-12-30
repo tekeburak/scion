@@ -7,6 +7,38 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-30
+
+First run since 2026-12-23 (no runs 12-24 … 12-29, so the Monday 2026-12-28 weekly table was
+not made; the 2026-12-21 table stands). Figures from the GitHub search API (direct lookups for
+other owners are still not available to this routine); tags and branch activity from anonymous
+`ls-remote` and blob-less clones in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 842 / 93 | 2026-11-22 | none | Lost 29 stars and 2 forks without a push. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 378 / 34 | 2026-12-20 | none | Six stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 32 / 5 | 2026-12-23 | dependency-bot branch only | `main` unchanged since 11-29. Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 | 12-30 | branch work, no new tag | Post-quantum hybrid key exchange for TLS merged 12-23; branches on 12-29 add a blame test that requires zero single-changeset reads. Latest tag still `v0.1.12`. |
+| `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git` | 0, 1 | 12-23, 12-30 | pushes, no new tag | Latest graft tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 4, 3, 0, 1 | 10-14 … 10-18 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion", "openscion", "monorepo scion", "redesigning source control" or
+"source control anthropic" found two zero-star newcomers in the same space (a Rust/JS pair
+describing a version control system "for people and AI agents", created today, and a Go
+source-control server for mixed human/agent teams, created 12-26), plus unrelated projects
+(a macOS compatibility layer, a tabletop character sheet, a car-parts site, a companion for
+another vendor's agent tool). Revisit the two newcomers if they reach five stars.
+
+### What it means for Scion
+
+- Nothing important changed; no issue opened. The blame-without-per-changeset-reads test seen
+  on a zero-star project matches invariant 1 (no linear scans); worth checking that Scion's own
+  blame path has an equivalent bound test, but it is not a competitor lead.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
