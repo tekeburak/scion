@@ -170,6 +170,10 @@ What works today:
   [`deploy/prod.env.example`](deploy/prod.env.example) lists them. The release workflow brings
   the profile up with a local certificate authority and logs in, inits, clones, commits and
   lands through it.
+- **Google Cloud deployment** ([`infra/cloud-run.sh`](infra/cloud-run.sh)): one script creates
+  and updates a server on Cloud Run with Cloud SQL and a Cloud Storage bucket, behind one
+  `https://` address; [`docs/HOSTING.md`](docs/HOSTING.md) covers the first deploy, upgrades,
+  rollback and key rotation.
 - **Robustness checks**: a seeded, hermetic simulation runs many clients committing, landing,
   merging and reverting while land workers stop and the server restarts, and checks that
   `main` stays linear and nothing landed is lost or written twice; fuzz targets cover every
@@ -359,6 +363,9 @@ The bucket must already exist; Caddy obtains and renews the certificate itself. 
 are tagged, `SCION_VERSION` names one (`ghcr.io/tekeburak/scion-server:<version>`, pulled on
 `up`) and the build step goes away. To upgrade, change `SCION_VERSION` in `prod.env` (or
 rebuild the `local` image) and run the same `up -d`; Postgres keeps its volume.
+
+To run on Google Cloud instead (Cloud Run, Cloud SQL, Cloud Storage), follow
+[`docs/HOSTING.md`](docs/HOSTING.md).
 
 ## Web interface
 
@@ -556,6 +563,10 @@ The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](doc
 # the production compose profile, end to end through Caddy, against a server image tagged
 # ghcr.io/tekeburak/scion-server:<version> (needs Docker with compose 2.24+ and curl):
 #   shellcheck -s sh scripts/prod-profile-test.sh && sh scripts/prod-profile-test.sh <version> <scn>
+# the hosted instance on Google Cloud (docs/HOSTING.md) is deployed with the gcloud CLI
+# (https://cloud.google.com/sdk/docs/install); --dry-run prints its commands without it:
+#   shellcheck -s sh infra/cloud-run.sh && SCION_GCP_PROJECT=p SCION_GCP_REGION=europe-west1 \
+#     SCION_BUCKET=b sh infra/cloud-run.sh --dry-run setup
 cargo test --workspace                     # includes 200 seeds of scion-sim
 SCION_SIM_SEED=42 cargo test -p scion-sim --test seeds   # replay one simulation seed
 cargo test -p scion-sim --test corpus      # replay the fuzz corpus on stable
