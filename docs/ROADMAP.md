@@ -501,7 +501,11 @@ accounting. Backup and restore of the metadata database is the managed platform'
   S3-compatible bucket) that creates or updates the instance from the release image, and
   `docs/HOSTING.md` lists the commands the owner runs with their own credentials, the secrets
   to set and how to roll back to the previous image. The platform is the owner's decision,
-  recorded in an issue before this step starts. *Accepted when* the script passes `shellcheck`,
+  recorded in an issue before this step starts: Google Cloud Run, Cloud SQL and Cloud Storage
+  through its S3-compatible API (#324). The script is `infra/cloud-run.sh`; Cloud Run sends h2c
+  to one port, so a Caddy container in the same instance routes gRPC and HTTP as
+  `deploy/Caddyfile` does, and the service runs one always-on instance because the land workers
+  live in the server process. *Accepted when* the script passes `shellcheck`,
   its dry-run mode prints every platform command it would run, and `docs/HOSTING.md` covers
   first deploy, upgrade, rollback, key rotation (`SCION_TOKEN_KEY`) and the GitHub OAuth app's
   callback URL.

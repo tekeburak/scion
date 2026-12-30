@@ -2,7 +2,8 @@
 # workflow builds the four binaries as static musl executables for x86_64 and
 # aarch64 Linux and `scn` for aarch64 and x86_64 macOS, packs one
 # `scion-<version>-<target>.tar.gz` per target with a `SHA256SUMS` file, and
-# opens a draft GitHub release the owner then publishes.
+# opens a draft GitHub release, its notes written by scripts/release-notes from the
+# commits since the previous tag, that the owner then publishes.
 # `workflow_dispatch`, and a pull request that changes this file or the image, run the same
 # build as a dry run that publishes nothing; the archives stay on the run as an
 # artifact. Every target is cross-compiled on one Linux runner with
@@ -269,6 +270,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: release notes since the previous tag
+        # The first release has no previous tag: its notes start at the root.
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null \
+            || git rev-list --max-parents=0 HEAD)
+          sh scripts/release-notes "$prev" "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
       - uses: actions/download-artifact@v4
         with:
           name: scion-${{ needs.build.outputs.version }}
@@ -277,5 +287,6 @@ jobs:
         with:
           draft: true
           name: ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/notes.md
           files: dist/*
           fail_on_unmatched_files: true

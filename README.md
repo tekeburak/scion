@@ -156,7 +156,8 @@ What works today:
   from; `GET /api/v1/version` and the web interface's footer show the server's.
 - **Release binaries**: pushing a `v*` tag builds `scn`, `scion-server`, `scion-ingest`
   and `scion-mcp` as static `x86_64` and `aarch64` musl executables, and `scn` for macOS,
-  packs one archive per target with a `SHA256SUMS` file and opens a draft GitHub release.
+  packs one archive per target with a `SHA256SUMS` file and opens a draft GitHub release whose
+  notes list what landed since the previous one, grouped by area.
   `scripts/install.sh` picks the archive for the machine, checks it against `SHA256SUMS` and
   installs the binaries into `~/.local/bin`. The same tag pushes the server image,
   `ghcr.io/tekeburak/scion-server:<version>` for `linux/amd64` and `linux/arm64`: the static
@@ -170,6 +171,10 @@ What works today:
   [`deploy/prod.env.example`](deploy/prod.env.example) lists them. The release workflow brings
   the profile up with a local certificate authority and logs in, inits, clones, commits and
   lands through it.
+- **Google Cloud deployment** ([`infra/cloud-run.sh`](infra/cloud-run.sh)): one script creates
+  and updates a server on Cloud Run with Cloud SQL and a Cloud Storage bucket, behind one
+  `https://` address; [`docs/HOSTING.md`](docs/HOSTING.md) covers the first deploy, upgrades,
+  rollback and key rotation.
 - **Robustness checks**: a seeded, hermetic simulation runs many clients committing, landing,
   merging and reverting while land workers stop and the server restarts, and checks that
   `main` stays linear and nothing landed is lost or written twice; fuzz targets cover every
@@ -267,7 +272,8 @@ from `scion-server token sp:<name> --ttl <duration>` in `SCN_TOKEN` instead.
 ```sh
 cd demo                                    # the working copy from above; you are its admin
 scn access grant github:<login> writer --path docs
-scn access list                            # sp:dev admin on demo, github:<login> writer on demo:docs/
+scn access list                            # anyone reader on demo, github:<login> writer
+                                           # on demo:docs/, sp:dev admin on demo
 cd ..
 
 # the second person, in a shell without SCN_TOKEN
@@ -359,6 +365,9 @@ are tagged, `SCION_VERSION` names one (`ghcr.io/tekeburak/scion-server:<version>
 `up`) and the build step goes away. To upgrade, change `SCION_VERSION` in `prod.env` (or
 rebuild the `local` image) and run the same `up -d`; Postgres keeps its volume.
 
+To run on Google Cloud instead (Cloud Run, Cloud SQL, Cloud Storage), follow
+[`docs/HOSTING.md`](docs/HOSTING.md).
+
 ## Web interface
 
 `scion-server --web <addr>` serves server-rendered pages from the same process as the gRPC
@@ -439,6 +448,9 @@ Given checkouts of other public implementations of the same design (`BENCH_PEERS
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#other-implementations)), the script runs every
 workload against them too, on the same machine, and the table lists them under neutral labels;
 a workload one of them cannot express reads `unsupported`.
+`BENCH_SLICE=large` runs the same workloads on a larger slice, about 6,000 commits of the
+same project's `compiler/` directory; its table follows the first. A nightly CI job runs both
+slices and fails when a row's scion / git ratio grows more than 20% against these tables.
 
 <p align="center">
   <img src="docs/assets/bench-real.svg" width="100%"
@@ -471,6 +483,33 @@ impl-a: another implementation of the design, at 7d445a0744e30f4dcb36a794b0ce426
 impl-b: another implementation of the design, at 00e92ab9c2a9985f39a64636b4b6c5c4bb583916 in memory.
 <!-- bench-real:end -->
 
+The larger slice (`BENCH_SLICE=large`; sparse clone of `rustc_middle/`):
+
+<!-- bench-real-large:start (scripts/render-assets.py writes this table) -->
+| Workload | git, ms | scion, ms | scion / git |
+| --- | ---: | ---: | ---: |
+| import, cold | 17,556 | 167,752 | 9.6× |
+| import, warm | 17,861 | 31,253 | 1.7× |
+| clone | 18,076 | 905 | 0.05× |
+| sparse clone | 3,391 | 17 | 0.01× |
+| status | 180 | 7 | 0.04× |
+| path log, cold | 99 | 296 | 3.0× |
+| path log, warm | 107 | 48 | 0.45× |
+| blame, cold | 394 | 499 | 1.3× |
+| blame, warm | 447 | 12 | 0.03× |
+| path log, server warm, client cold | 102 | 56 | 0.55× |
+| blame, server warm, client cold | 421 | 13 | 0.03× |
+| commit + land | 56 | 62 | 1.1× |
+| land, 16 writers at once | 3,859 | 551 | 0.14× |
+| land, 16 writers: p50 per land | 2,552 | 367 | 0.14× |
+| land, 16 writers: p99 per land | 3,842 | 528 | 0.14× |
+
+Repository: compiler/ of the public repository pinned in scripts/bench-real, first-parent commits since 2023-02-01 up to 91e9c2688eb23af9a5b77f056156e756550c7c99 (6008 commits, 2978 files at the tip).  
+Machine: Linux 6.18.44-fc-v153 x86_64; Intel(R) Xeon(R) Processor @ 2.80GHz; 4 cpus; 15 GiB.  
+Run: git version 2.43.0; scion e1ee623; 3 runs; 2026-10-24T05:12:42Z.  
+Other implementations of the design: not measured in this run.
+<!-- bench-real-large:end -->
+
 Read these numbers with their limits:
 
 - **Import** writes one immutable object per blob, tree and history page to a remote object
@@ -492,7 +531,8 @@ Read these numbers with their limits:
 - **The other implementations** ran on the same machine and stack, at the commits named under
   the table; `unsupported` marks a workload one of them has no command for.
 - One machine, three runs, shared cloud VM: medians move by several milliseconds between
-  runs. The CSV with every sample is [docs/bench-real.csv](docs/bench-real.csv); render it with
+  runs. The CSVs with every sample are [docs/bench-real.csv](docs/bench-real.csv) and
+  [docs/bench-real-large.csv](docs/bench-real-large.csv); render them with
   `python3 scripts/render-assets.py`. Older synthetic workloads against an in-process server
   are in [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md).
 
@@ -552,9 +592,15 @@ The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](doc
 #     --locked --target aarch64-apple-darwin -p scn
 # scripts/install.sh is checked with shellcheck (apt-get install shellcheck / brew install shellcheck):
 #   shellcheck -s sh scripts/install.sh scripts/install-test.sh && sh scripts/install-test.sh
+# a release's notes, as the release workflow writes them (needs git and awk):
+#   scripts/release-notes <previous tag> <tag> && sh scripts/release-notes-test.sh
 # the production compose profile, end to end through Caddy, against a server image tagged
 # ghcr.io/tekeburak/scion-server:<version> (needs Docker with compose 2.24+ and curl):
 #   shellcheck -s sh scripts/prod-profile-test.sh && sh scripts/prod-profile-test.sh <version> <scn>
+# the hosted instance on Google Cloud (docs/HOSTING.md) is deployed with the gcloud CLI
+# (https://cloud.google.com/sdk/docs/install); --dry-run prints its commands without it:
+#   shellcheck -s sh infra/cloud-run.sh && SCION_GCP_PROJECT=p SCION_GCP_REGION=europe-west1 \
+#     SCION_BUCKET=b sh infra/cloud-run.sh --dry-run setup
 cargo test --workspace                     # includes 200 seeds of scion-sim
 SCION_SIM_SEED=42 cargo test -p scion-sim --test seeds   # replay one simulation seed
 cargo test -p scion-sim --test corpus      # replay the fuzz corpus on stable
