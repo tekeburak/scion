@@ -238,11 +238,14 @@ jobs:
       - name: shellcheck
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE/scripts:/mnt:ro" koalaman/shellcheck:v0.10.0 \
-            -s sh /mnt/install.sh /mnt/install-test.sh /mnt/prod-profile-test.sh
+            -s sh /mnt/install.sh /mnt/install-test.sh /mnt/prod-profile-test.sh \
+            /mnt/release-notes /mnt/release-notes-test.sh
           docker run --rm -v "$GITHUB_WORKSPACE/infra:/mnt:ro" koalaman/shellcheck:v0.10.0 \
             -s sh /mnt/cloud-run.sh
       - name: install from a release directory
         run: sh scripts/install-test.sh
+      - name: release notes from a fixture history
+        run: sh scripts/release-notes-test.sh
       - name: hosted instance script, dry run
         # Prints every gcloud command; gcloud is not installed here.
         env:

@@ -1,0 +1,84 @@
+#!/bin/sh
+# Release notes from the squash commits between two refs.
+#
+#   scripts/release-notes <from-tag> <to-ref>
+#
+# Each `Phase N.M: <title> (#PR)` commit is listed under the scope of phase N
+# from the table in docs/ROADMAP.md (as of <to-ref>), phases in the table's
+# order; `fix:` and `deps:` commits follow under their own headings, and every
+# other commit (docs, ci, ...) is left out. A phase number the table does not
+# have is a mistake in a commit title: the script names it and fails. The
+# release workflow puts the output into the draft release.
+set -eu
+
+REPO_URL=https://github.com/tekeburak/scion
+
+[ $# -eq 2 ] || {
+  sed -n '4p' "$0" >&2
+  exit 2
+}
+
+for ref in "$1" "$2"; do
+  git rev-parse --verify -q "$ref^{commit}" >/dev/null || {
+    echo "release-notes: no commit $ref" >&2
+    exit 1
+  }
+done
+
+# One stream for awk: the roadmap's lines marked "R ", then the subjects
+# marked "S ".
+roadmap=$(git show "$2:docs/ROADMAP.md" | sed 's/^/R /')
+subjects=$(git log --reverse --first-parent --format=%s "$1..$2" | sed 's/^/S /')
+
+printf '%s\n%s\n' "$roadmap" "$subjects" | awk -v url="$REPO_URL" '
+# A title with its "(#N)" turned into a link to the pull request.
+function link(t) {
+  if (match(t, /\(#[0-9]+\)$/)) {
+    n = substr(t, RSTART + 2, RLENGTH - 3)
+    t = substr(t, 1, RSTART - 1) "([#" n "](" url "/pull/" n "))"
+  }
+  return t
+}
+# The phase table: "| <phase> | <scope> | <status> |". A phase on two rows
+# keeps both scopes.
+/^R \| *[0-9]+ *\|/ {
+  split(substr($0, 3), cell, "|")
+  p = cell[2]; s = cell[3]
+  gsub(/^ +| +$/, "", p); gsub(/^ +| +$/, "", s)
+  if (p in scope) {
+    scope[p] = scope[p] "; " s
+  } else {
+    order[++phases] = p
+    scope[p] = s
+  }
+}
+/^S / {
+  t = substr($0, 3)
+  if (match(t, /^Phase [0-9]+\.[0-9]+: /)) {
+    p = substr(t, 7)
+    sub(/\..*/, "", p)
+    if (!(p in scope)) {
+      printf "release-notes: \"%s\" names phase %s, which docs/ROADMAP.md does not have\n", t, p > "/dev/stderr"
+      failed = 1
+      next
+    }
+    items[p] = items[p] "- " link(substr(t, RLENGTH + 1)) "\n"
+  } else if (t ~ /^fix: /) {
+    fixes = fixes "- " link(substr(t, 6)) "\n"
+  } else if (t ~ /^deps: /) {
+    deps = deps "- " link(substr(t, 7)) "\n"
+  }
+}
+END {
+  if (failed) exit 1
+  sep = ""
+  for (i = 1; i <= phases; i++) {
+    p = order[i]
+    if (p in items) {
+      printf "%s## %s\n\n%s", sep, scope[p], items[p]
+      sep = "\n"
+    }
+  }
+  if (fixes != "") { printf "%s## Fixes\n\n%s", sep, fixes; sep = "\n" }
+  if (deps != "") printf "%s## Dependencies\n\n%s", sep, deps
+}'
