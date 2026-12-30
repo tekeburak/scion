@@ -1,17 +1,20 @@
 # Announcement drafts: the alpha (self-hosting, web interface, agent API, current benchmark)
 
-**Status: draft. Not posted anywhere.** Checked against main on 2026-12-21; the last change
-to the code it describes (#211) has the land worker rebase the next change request while the
-previous one lands. On top of
+**Status: draft. Not posted anywhere.** Checked against main on 2026-12-30; the last changes
+it describes are a second, 6,008-commit benchmark slice and a nightly benchmark job (#234),
+release notes generated from the merged changes (#390) and a Google Cloud Run deployment
+script (#389). On top of
 access control, the hermetic simulation and the fuzz targets, Scion now has a web interface
 where writers land change requests, an HTTP/JSON API, an MCP server for agents, release
 binaries and a server image built on a `v*` tag (none tagged yet), an install script, `https://`
-from `scn`, and a production compose profile behind TLS. It is the only announcement draft;
+from `scn`, a production compose profile behind TLS and a Cloud Run deployment script. It is
+the only announcement draft;
 earlier drafts were removed because their numbers were out of date.
 Every number below is a median from the README's [Benchmarks](../../README.md#benchmarks)
 table (`docs/bench-real.csv`, the run re-taken in #211 once the land worker prepared the next
-request during a land, three runs, 2026-10-24); re-check them against the README before
-posting. Like the README,
+request during a land, three runs, 2026-10-24) and, for the larger slice, its second table
+(`docs/bench-real-large.csv`, three runs on a 2.80 GHz VM of the same size, 2026-10-24);
+re-check them against the README before posting. Like the README,
 these drafts describe the benchmark slice without naming the project it comes from.
 
 ## Show HN
@@ -45,7 +48,8 @@ asserts). The only server refs are `main` and `release/*`; work in progress
 is an anonymous head. A seeded, hermetic simulation runs many clients landing, merging and
 reverting while land workers stop and the server restarts, and checks that `main` stays linear
 and nothing landed is lost or written twice. To run your own, `deploy/compose.prod.yml` brings
-up the server image, Postgres and Caddy terminating TLS on one `https://` address.
+up the server image, Postgres and Caddy terminating TLS on one `https://` address, and
+`infra/cloud-run.sh` does the same on Google Cloud Run with Cloud SQL and Cloud Storage.
 
 The numbers come from `scripts/bench-real`, which rebuilds 600 first-parent commits of a real
 open-source repository's `library/` directory and times both tools on one 4-vCPU cloud VM
@@ -57,7 +61,11 @@ for git's fetch-rebase-push retry loop (p99 per writer 285 ms against 3,014 ms),
 commit + `land` is 52 ms against 43 ms, because it goes through a change request; import into
 an empty bucket takes 8.4× git's time (1.9× with the objects already stored); and the first
 path `log` and `blame` after import, with nothing cached on the server, take 3.6× and 1.1×
-git's. What is missing: a tagged release,
+git's. On a larger slice, 6,008 commits of the same repository's `compiler/` directory,
+clone takes 905 ms against 18,076 ms, sparse clone 17 ms against 3,391 ms and warm `blame`
+12 ms against 447 ms, while cold import is 9.6× git's; a nightly CI job runs both slices and
+fails when a row's scion / git ratio grows more than 20% over the last green run on `main`.
+What is missing: a tagged release,
 a hosted instance, the cache and daemon tiers, and by design Windows, offline mode and git wire
 compatibility. It is alpha software measured on one machine, and for most repositories git is
 the right tool.
@@ -101,8 +109,10 @@ trees and history pages moved into Postgres, the server memoizes grants and refs
 processes through `LISTEN`/`NOTIFY`, clone and commit move objects in batches, `commit --land`
 lands in one round trip, a cold path history is walked in lockstep, warm `log` and `blame`
 are answered from memory, `status` lists only changed directories on several threads, and the
-land worker rebases the next request while the previous one's compare-and-swap is in flight;
-next, a larger benchmark slice and a nightly run that fails on a regression. Alpha, not
+land worker rebases the next request while the previous one's compare-and-swap is in flight.
+A second, 6,008-commit slice (clone 905 vs 18,076 ms, warm `blame` 12 vs 447 ms, cold import
+9.6×) now runs next to the first in a nightly CI job that fails when a row's scion / git ratio
+grows more than 20%. Alpha, not
 production-ready; feedback on the derived-data design and the benchmark method is very welcome.
 
 ## Türkçe (5 cümle)
@@ -123,5 +133,5 @@ sürüyor.
 Git'in önde olduğu yerler de açıkça yazılı: tek bir commit + `land` 52 ms (git 43 ms), boş
 bucket'a içe aktarma git'in 8,4 katı (nesneler zaten varken 1,9 katı), soğuk yol `log`'u 3,6,
 soğuk `blame` 1,1 katı sürüyor.
-Proje alfa aşamasında: kendi sunucunu TLS arkasında kurmak mümkün, ama etiketlenmiş bir sürüm,
+Proje alfa aşamasında: kendi sunucunu TLS arkasında ya da Google Cloud Run'da kurmak mümkün, ama etiketlenmiş bir sürüm,
 barındırılan bir örnek ve önbellek katmanları henüz yok; çoğu repo için doğru araç hâlâ git.
