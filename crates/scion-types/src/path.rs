@@ -107,9 +107,9 @@ impl TryFrom<String> for RepoPath {
     }
 }
 
-impl TryFrom<&str> for RepoPath {
-    type Error = PathError;
-    fn try_from(s: &str) -> Result<Self, Self::Error> {
+impl std::str::FromStr for RepoPath {
+    type Err = PathError;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         Self::new(s)
     }
 }
