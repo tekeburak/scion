@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Fail when a `scripts/bench-real` run regressed against the run recorded on main.
+"""Fail when a `scripts/bench-real` run regressed against an earlier run.
 
-    python3 scripts/bench-check.py docs/bench-real.csv target/bench-real/results.csv
+    python3 scripts/bench-check.py baseline.csv target/bench-real/results.csv
 
 Both CSVs are read as scripts/render-assets.py reads them (median of the `ok` samples).
-Each workload is compared as scion's median over git's from the same run, so a run on
-another machine compares with the recorded one: a row regressed when that ratio grew by
-more than 20%. A row Scion failed, or no longer measured, regressed too. The nightly
-`bench` job in .github/workflows/ci.yml runs this on each slice.
+Each workload is compared as scion's median over git's from the same run: a row regressed
+when that ratio grew by more than 20%. A row Scion failed, or no longer measured, regressed
+too. The nightly `bench` job in .github/workflows/ci.yml runs this on each slice against the
+last green run of that job on main, so both runs come from the same kind of machine (#233).
 """
 
 from __future__ import annotations
