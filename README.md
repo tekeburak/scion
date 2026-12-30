@@ -156,7 +156,8 @@ What works today:
   from; `GET /api/v1/version` and the web interface's footer show the server's.
 - **Release binaries**: pushing a `v*` tag builds `scn`, `scion-server`, `scion-ingest`
   and `scion-mcp` as static `x86_64` and `aarch64` musl executables, and `scn` for macOS,
-  packs one archive per target with a `SHA256SUMS` file and opens a draft GitHub release.
+  packs one archive per target with a `SHA256SUMS` file and opens a draft GitHub release whose
+  notes list what landed since the previous one, grouped by area.
   `scripts/install.sh` picks the archive for the machine, checks it against `SHA256SUMS` and
   installs the binaries into `~/.local/bin`. The same tag pushes the server image,
   `ghcr.io/tekeburak/scion-server:<version>` for `linux/amd64` and `linux/arm64`: the static
@@ -591,6 +592,8 @@ The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](doc
 #     --locked --target aarch64-apple-darwin -p scn
 # scripts/install.sh is checked with shellcheck (apt-get install shellcheck / brew install shellcheck):
 #   shellcheck -s sh scripts/install.sh scripts/install-test.sh && sh scripts/install-test.sh
+# a release's notes, as the release workflow writes them (needs git and awk):
+#   scripts/release-notes <previous tag> <tag> && sh scripts/release-notes-test.sh
 # the production compose profile, end to end through Caddy, against a server image tagged
 # ghcr.io/tekeburak/scion-server:<version> (needs Docker with compose 2.24+ and curl):
 #   shellcheck -s sh scripts/prod-profile-test.sh && sh scripts/prod-profile-test.sh <version> <scn>
