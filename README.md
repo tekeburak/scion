@@ -450,7 +450,10 @@ workload against them too, on the same machine, and the table lists them under n
 a workload one of them cannot express reads `unsupported`.
 `BENCH_SLICE=large` runs the same workloads on a larger slice, about 6,000 commits of the
 same project's `compiler/` directory; its table follows the first. A nightly CI job runs both
-slices and fails when a row's scion / git ratio grows more than 20% against these tables.
+slices and fails when a row's scion / git ratio grows more than 20% against the last green run
+of that job on `main`; it compares CI runs with each other, not with these tables, because the
+tables come from another machine type
+([why](docs/BENCHMARKS.md#larger-slice-and-nightly)).
 
 <p align="center">
   <img src="docs/assets/bench-real.svg" width="100%"
