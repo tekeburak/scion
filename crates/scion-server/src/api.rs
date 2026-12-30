@@ -72,7 +72,10 @@ pub(crate) fn router(
         .route("/repos/{repo}/trees/{id}", get(tree))
         .route("/repos/{repo}/blobs", axum::routing::post(put_blob))
         .route("/repos/{repo}/blobs/{id}", get(blob))
-        .route("/repos/{repo}/changesets", axum::routing::post(create_changeset))
+        .route(
+            "/repos/{repo}/changesets",
+            axum::routing::post(create_changeset),
+        )
         .route("/repos/{repo}/changesets/{id}", get(changeset))
         .route("/repos/{repo}/log", get(log))
         .route("/repos/{repo}/diff", get(diff))
