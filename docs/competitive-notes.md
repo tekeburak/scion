@@ -9,8 +9,9 @@ README.
 
 ## 2026-12-30
 
-First run since 2026-12-23 (no runs 12-24 … 12-29, so the Monday 2026-12-28 weekly table was
-not made; the 2026-12-21 table stands). Figures from the GitHub search API (direct lookups for
+Compared with 2026-12-23, the last notes on `main`. The 12-24 … 12-29 runs wrote their notes
+in pull requests that are still open behind the CI break on `main`, so those days are not in
+this file yet. Figures from the GitHub search API (direct lookups for
 other owners are still not available to this routine); tags and branch activity from anonymous
 `ls-remote` and blob-less clones in `/tmp`.
 
