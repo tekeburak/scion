@@ -100,10 +100,16 @@ or on your own server:
   Caddy terminating TLS on one `https://` address with a Let's Encrypt certificate; `scn`
   checks `https://` servers against the public certificate authorities plus any in
   `SSL_CERT_FILE`. The README's "Run your own server" section has the commands.
+- **Running on Google Cloud.** `infra/cloud-run.sh` creates and updates a server on Cloud Run
+  with Cloud SQL and a Cloud Storage bucket behind one `https://` address;
+  [`docs/HOSTING.md`](HOSTING.md) covers the first deploy, upgrades, rollback and key rotation.
+  Nothing in the repository runs it, and no hosted instance is up yet.
 - **Release tooling, not yet used.** A `v*` tag builds static `x86_64` and `aarch64` Linux
   binaries and macOS `scn` into a draft release, and the server image
-  `ghcr.io/tekeburak/scion-server`; `scripts/install.sh` installs the binaries after checking
-  them against the release's `SHA256SUMS`. Until a tag is pushed, build from source.
+  `ghcr.io/tekeburak/scion-server`; `scripts/release-notes` writes the release's notes from the feature,
+  fix and dependency changes merged since the previous tag, and `scripts/install.sh` installs
+  the binaries after checking them against the release's `SHA256SUMS`. Until a tag is pushed,
+  build from source.
 
 A seeded, hermetic simulation and fuzz targets check the server; the fuzz corpus is replayed on
 every test run. What is missing is
