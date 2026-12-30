@@ -354,10 +354,13 @@ status 0.03×, warm path log 0.3×, warm blame 0.1×, commit + land 0.5×, 16 wr
 import 0.5× and cold import at or below git. The cold, first-call `log` and `blame` of a
 freshly started server are held within 2× git, because each pointer hop is a round trip to a
 store that git reads from a local packfile; production servers are rarely cold, so the table
-also reports "server warm, client cold". A regression of more than 20% on any row is a bug;
-a nightly benchmark job that fails on one is planned. The workloads cover import, full and sparse checkout,
+also reports "server warm, client cold". A regression of more than 20% on any row is a bug:
+a nightly `bench` CI job runs both slices and `scripts/bench-check.py` fails it when a row's
+Scion / git ratio grew more than 20% against the last green run of that job on `main`. The
+workloads cover import, full and sparse checkout,
 status, one-file commit, land, 16 writers landing at once, log and blame; the results are the
-Benchmarks table and chart in `README.md`, rendered from `docs/bench-real.csv`, and the
+Benchmarks tables in `README.md`, rendered from `docs/bench-real.csv` and
+`docs/bench-real-large.csv`, and the
 measurement script (`scripts/bench-real`) stays in the repository. Toward the bar, trees
 and history pages moved from the object store to the metadata database (as the reference design
 keeps them), the object plane gained batch RPCs (`GetObjects`, `HasBlobs`, `PutBlobs`), landing
