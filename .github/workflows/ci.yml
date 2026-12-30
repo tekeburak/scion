@@ -335,8 +335,27 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE/scripts:/mnt:ro" koalaman/shellcheck:v0.10.0 \
             -s sh /mnt/install.sh /mnt/install-test.sh /mnt/prod-profile-test.sh
+          docker run --rm -v "$GITHUB_WORKSPACE/infra:/mnt:ro" koalaman/shellcheck:v0.10.0 \
+            -s sh /mnt/cloud-run.sh
       - name: install from a release directory
         run: sh scripts/install-test.sh
+      - name: hosted instance script, dry run
+        # Prints every gcloud command; gcloud is not installed here.
+        env:
+          SCION_GCP_PROJECT: p
+          SCION_GCP_REGION: europe-west1
+          SCION_BUCKET: b
+        run: |
+          set -ef
+          # Every line these steps print is a gcloud command.
+          for step in setup "admin 1.2.3 grant * github:x admin" rollback; do
+            sh infra/cloud-run.sh --dry-run $step > "$RUNNER_TEMP/out"
+            if grep -v '^gcloud ' "$RUNNER_TEMP/out"; then exit 1; fi
+          done
+          # deploy also prints the service it replaces.
+          SCION_GITHUB_CLIENT_ID=id sh infra/cloud-run.sh --dry-run deploy 1.2.3 > "$RUNNER_TEMP/out"
+          grep -q 'image: europe-west1-docker.pkg.dev/p/ghcr/tekeburak/scion-server:1.2.3' "$RUNNER_TEMP/out"
+          grep -q 'name: scion-github-client-secret' "$RUNNER_TEMP/out"
 
   deny:
     name: cargo-deny
