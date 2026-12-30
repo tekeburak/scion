@@ -66,7 +66,7 @@ Scion is that design, built on boring infrastructure:
 
 Scion is **alpha** software. The server, the CLI, git import and the real-repository benchmark
 work; CI runs the server and the CLI end to end on Postgres + S3 and git import against the
-in-memory stores, and the benchmark runs by hand with `scripts/bench-real`. Every request needs a token
+in-memory stores, and a nightly CI job runs the benchmark on two slices of a real repository. Every request needs a token
 signed by the server and a role in the repository it touches, optionally limited to a
 directory; people sign in with GitHub (`scn login`) and services use tokens from the
 operator. Landing goes through change requests and a serial
@@ -550,14 +550,16 @@ Read these numbers with their limits:
 
 The work in flight and the work planned after it, in order:
 
-- **Wider benchmarks** (in progress). A second, larger slice of the real repository, and a
-  nightly run that turns red when any row regresses by more than 20%. It closes a performance
-  pass that already batches clone and commit, lands a commit in one round trip, answers a warm
+- **Benchmark gate** (in progress). The larger slice and the nightly job that compares each
+  run with the last green one on `main` are in place; what remains is the acceptance run that
+  sets the first baseline and shows a deliberate regression turning the job red. It closes a
+  performance pass that already batches clone and commit, lands a commit in one round trip, answers a warm
   `log` or `blame` from memory, has `status` list only the directories whose entries changed
   and has the land worker prepare the next change request while the previous one lands.
-- **Releases and hosting** (in progress). The first tagged release, release notes generated
-  from merged changes, a hosted instance, and a five-minute quickstart from the install script
-  to a landed change.
+- **Releases and hosting** (in progress). The first tagged release, with its notes written
+  from the changes merged since the previous one; a hosted instance brought up with the Google
+  Cloud deployment script; and a five-minute quickstart from the install script to a landed
+  change.
 - **Cache tiers** (planned). A regional cache and a per-node daemon in front of the server,
   seeded from snapshot manifests; today clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.
@@ -635,8 +637,10 @@ scripts/bench-real 3
 
 CI runs the formatting, lint, test, doc, integration, fuzz, install-script and dependency
 checks above on Linux, on self-hosted runners (the header of `.github/workflows/ci.yml` says
-how they behave), and the release workflow runs the production compose profile end to end;
-the figure check, the benchmark and the MCP inspector are run by hand. macOS is covered by
+how they behave), and the release-notes test and the deployment script's dry run with the
+install-script checks; a nightly job runs the benchmark on both slices, and the release
+workflow runs the production compose profile end to end. The figure check and the MCP
+inspector are run by hand. macOS is covered by
 developing on it.
 Every change lands through a pull request from within the project; issues and pull requests
 from outside it are not accepted ([`CONTRIBUTING.md`](CONTRIBUTING.md)). The working rules every
