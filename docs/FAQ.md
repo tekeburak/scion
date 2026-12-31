@@ -177,6 +177,21 @@ fetch-rebase-push retry loop (0.10×; p50 per land 207 ms against 2,045 ms, p99 
 3,014 ms): the server rebases each request in turn, preparing the next while the previous one
 lands, so no writer pays another's round trips.
 
+The larger slice (`BENCH_SLICE=large`: 6,008 first-parent commits of the same project's
+`compiler/` directory, 2,978 files at the tip, a sparse clone of `rustc_middle/`; medians of
+three runs on the same machine type, taken on 2026-10-24) keeps the same shape at ten times the
+history. A cold import takes 9.6× git (167,752 ms against 17,556 ms) and a warm one 1.7×; a
+full clone takes 905 ms against git's 18,076 ms (0.05×) and a sparse clone 17 ms against
+3,391 ms (0.01×). Cold, the path `log` is 3.0× git and the `blame` 1.3×; warm, they are 0.45×
+and 0.03× (12 ms against 447 ms). A single `scn commit --land` takes 62 ms against 56 ms
+(1.1×), and sixteen writers landing at once finish in 551 ms against 3,859 ms (0.14×). Both
+tables are in the README.
+
+A nightly CI job runs both slices and fails when a row's scion / git ratio grows more than 20%
+against the last green run of that job on `main`. It compares CI runs with each other, not with
+the tables above, because those come from another machine type
+([why](BENCHMARKS.md#larger-slice-and-nightly)).
+
 ## What are the known limits today?
 
 Beyond the missing cache tiers and released binaries, these are the gaps a first user hits:
