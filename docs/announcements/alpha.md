@@ -84,7 +84,9 @@ and an HTTP/JSON API on `axum`, no JavaScript build), `scion-mcp` (an MCP server
 `scion-ingest` (git importer with `gix`), `scion-sim`, and `scion-client` (the working-copy
 library) behind the `scn` CLI. A `v*` tag builds
 static musl binaries for `x86_64` and `aarch64` Linux and `scn` for macOS, all cross-compiled
-on Linux runners. It is an independent Apache-2.0 project inspired by Anthropic's post
+on Linux runners, and `scripts/release-notes` writes the release's notes from the squash
+commits merged since the previous tag (no tag is pushed yet); `infra/cloud-run.sh` deploys the
+server image to Google Cloud Run with Cloud SQL and Cloud Storage. It is an independent Apache-2.0 project inspired by Anthropic's post
 "Redesigning source control at Anthropic"
 (https://www.anthropic.com/research/redesigning-source-control), not an official Anthropic
 project and not affiliated with Anthropic.
