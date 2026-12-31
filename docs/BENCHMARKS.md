@@ -1,8 +1,9 @@
 # Benchmarks
 
-The headline numbers, measured on a slice of a real repository's history, are in the
-[README](../README.md#benchmarks) and come from [`scripts/bench-real`](../scripts/bench-real);
-the CSV with every sample is [`bench-real.csv`](bench-real.csv). This page keeps the older
+The headline numbers, measured on two slices of a real repository's history (600 and 6,008
+first-parent commits), are in the [README](../README.md#benchmarks) and come from
+[`scripts/bench-real`](../scripts/bench-real); the CSVs with every sample are
+[`bench-real.csv`](bench-real.csv) and [`bench-real-large.csv`](bench-real-large.csv). This page keeps the older
 synthetic workloads, which exercise the client library directly against an in-process server.
 
 ## Other implementations
@@ -16,7 +17,7 @@ workload it cannot express; the CSV header records the commit each checkout is a
 
 ## Larger slice and nightly
 
-`BENCH_SLICE=large scripts/bench-real` runs the same workloads on about 6,000 first-parent
+`BENCH_SLICE=large scripts/bench-real` runs the same workloads on 6,008 first-parent
 commits of the same project's `compiler/` directory (since 2023-02-01, 2,978 files at the tip),
 with a sparse clone of `rustc_middle/`, a path log of `rustc_middle/src` and blame of
 `rustc_middle/src/ty/context.rs`; its CSV is [`bench-real-large.csv`](bench-real-large.csv).
