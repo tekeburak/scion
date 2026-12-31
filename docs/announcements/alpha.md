@@ -1,6 +1,6 @@
 # Announcement drafts: the alpha (self-hosting, web interface, agent API, current benchmark)
 
-**Status: draft. Not posted anywhere.** Checked against main on 2026-12-30; the last changes
+**Status: draft. Not posted anywhere.** Checked against main on 2026-12-31; the last changes
 it describes are a second, 6,008-commit benchmark slice and a nightly benchmark job (#234),
 release notes generated from the merged changes (#390) and a Google Cloud Run deployment
 script (#389). On top of
@@ -129,9 +129,11 @@ ve ajanlar için bir MCP sunucusu sunuyor.
 Gerçek bir açık kaynak reponun 600 commit'lik geçmişiyle git'e karşı ölçülen medyan değerlerde
 aynı anda `land` eden 16 yazar 295 ms'de bitiriyor (git 3.022 ms), clone 582 ms (git 1.617 ms),
 sparse clone 28 ms (git 513 ms), `status` 7 ms (git 161 ms), sıcak `blame` 8 ms (git 57 ms)
-sürüyor.
+sürüyor; aynı reponun 6.008 commit'lik daha büyük diliminde clone 905 ms (git 18.076 ms),
+sıcak `blame` 12 ms (git 447 ms) ve iki dilimi her gece koşan bir CI işi, scion / git oranı
+`main`'deki son yeşil koşuya göre %20'den fazla büyüyen satırda kırmızıya dönüyor.
 Git'in önde olduğu yerler de açıkça yazılı: tek bir commit + `land` 52 ms (git 43 ms), boş
 bucket'a içe aktarma git'in 8,4 katı (nesneler zaten varken 1,9 katı), soğuk yol `log`'u 3,6,
-soğuk `blame` 1,1 katı sürüyor.
+soğuk `blame` 1,1 katı sürüyor (büyük dilimde soğuk içe aktarma 9,6 katı).
 Proje alfa aşamasında: kendi sunucunu TLS arkasında ya da Google Cloud Run'da kurmak mümkün, ama etiketlenmiş bir sürüm,
 barındırılan bir örnek ve önbellek katmanları henüz yok; çoğu repo için doğru araç hâlâ git.
