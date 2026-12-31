@@ -180,8 +180,8 @@ What works today:
   `main` stays linear and nothing landed is lost or written twice; fuzz targets cover every
   boundary that reads untrusted bytes (changeset, tree and derived-object decoding, tokens,
   the three-way merge and the write requests), and their corpus is replayed on every test run.
-- **Benchmarks** against git on a pinned slice of a real repository, from clone and `blame`
-  to 16 writers landing at once, with the numbers [below](#benchmarks).
+- **Benchmarks** against git on two pinned slices of a real repository (600 and 6,008
+  commits), from clone and `blame` to 16 writers landing at once, with the numbers [below](#benchmarks).
 
 ## Getting started
 
@@ -448,8 +448,8 @@ Given checkouts of other public implementations of the same design (`BENCH_PEERS
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md#other-implementations)), the script runs every
 workload against them too, on the same machine, and the table lists them under neutral labels;
 a workload one of them cannot express reads `unsupported`.
-`BENCH_SLICE=large` runs the same workloads on a larger slice, about 6,000 commits of the
-same project's `compiler/` directory; its table follows the first. A nightly CI job runs both
+`BENCH_SLICE=large` runs the same workloads on a larger slice, 6,008 first-parent commits of
+the same project's `compiler/` directory; its table follows the first. A nightly CI job runs both
 slices and fails when a row's scion / git ratio grows more than 20% against the last green run
 of that job on `main`; it compares CI runs with each other, not with these tables, because the
 tables come from another machine type
@@ -636,6 +636,8 @@ cargo test -p scn --features integration --test e2e_stack   # scn + scion-server
 # and Docker; the script header names the slice);
 # writes target/bench-real/results.csv
 scripts/bench-real 3
+# the larger slice; the second argument keeps the first run's CSV
+BENCH_SLICE=large scripts/bench-real 3 target/bench-real/results-large.csv
 ```
 
 CI runs the formatting, lint, test, doc, integration, fuzz, install-script and dependency
