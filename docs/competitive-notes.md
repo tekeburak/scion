@@ -7,6 +7,272 @@ Scion takes no code, design decision or architecture from them, and copies no te
 from any of them (several are GPL-licensed). None of these names or links belong in the
 README.
 
+## 2026-12-31
+
+Quiet day. Compared with 2026-12-30. Figures from the GitHub search API (direct lookups for
+other owners are still not available to this routine); tags from anonymous `ls-remote`,
+branch activity from a blob-less clone in `/tmp`.
+
+The 2026-12-24 … 2026-12-30 sections below come from their runs' pull requests, which stayed
+open behind the `cargo fmt` failure on `main` (fixed by #386 on 12-30, after those runs' CI).
+This file now carries them so the history has no gap.
+
+| Repository | Stars / forks (12-30 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 842 / 93 → 843 / 93 | 2026-11-22 | none | One star back. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 378 / 34 → 378 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 192 / 25 → 193 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 32 / 5 → 32 / 5 | 2026-12-30 | dependency-bot branch only | `main` unchanged since 11-29. Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git` | 0, 0, 1 | 12-30, 12-23, 12-30 | none since yesterday's notes | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 4, 3, 0, 1 | 10-14 … 10-18 | none | Unchanged. |
+
+New since 12-30: none with five or more stars. Searches for repositories created after
+2026-10-13 matching "scion" with "source control", "monorepo" or "anthropic", or
+"redesigning source control", found only zero-to-four-star projects. The 12-30 zero-star
+newcomer pair now shows up as four repositories from one organization (two editions, a demos
+repository and a website), all at zero stars. Two other zero-star hits created 12-30 were an
+empty `scion` repository and an unrelated multi-agent framework.
+
+### What it means for Scion
+
+- Nothing changed; no issue opened. The 2026-12-28 weekly table stands. The newcomer
+  organization's website is a presentation move, but none of its repositories has stars yet.
+
+## 2026-12-30
+
+Compared with 2026-12-23, the last notes on `main`. The 12-24 … 12-29 runs wrote their notes
+in pull requests that are still open behind the CI break on `main`, so those days were not in
+this file at the time. Figures from the GitHub search API (direct lookups for
+other owners are still not available to this routine); tags and branch activity from anonymous
+`ls-remote` and blob-less clones in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 842 / 93 | 2026-11-22 | none | Lost 29 stars and 2 forks without a push. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 378 / 34 | 2026-12-20 | none | Six stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 32 / 5 | 2026-12-23 | dependency-bot branch only | `main` unchanged since 11-29. Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 | 12-30 | branch work, no new tag | Post-quantum hybrid key exchange for TLS merged 12-23; branches on 12-29 add a blame test that requires zero single-changeset reads. Latest tag still `v0.1.12`. |
+| `TheDancingDeveloper-org/graft`, `yumaitau/yuma-agent-git` | 0, 1 | 12-23, 12-30 | pushes, no new tag | Latest graft tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 4, 3, 0, 1 | 10-14 … 10-18 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion", "openscion", "monorepo scion", "redesigning source control" or
+"source control anthropic" found two zero-star newcomers in the same space (a Rust/JS pair
+describing a version control system "for people and AI agents", created today, and a Go
+source-control server for mixed human/agent teams, created 12-26), plus unrelated projects
+(a macOS compatibility layer, a tabletop character sheet, a car-parts site, a companion for
+another vendor's agent tool). Revisit the two newcomers if they reach five stars.
+
+### What it means for Scion
+
+- Nothing important changed; no issue opened. The blame-without-per-changeset-reads test seen
+  on a zero-star project matches invariant 1 (no linear scans); worth checking that Scion's own
+  blame path has an equivalent bound test, but it is not a competitor lead.
+
+## 2026-12-29
+
+No runs since 2026-12-23, so "last 24 h" below covers 12-23 → today. Figures from the GitHub
+search API (direct lookups for other owners are still unavailable to this routine). Tags come
+from anonymous `ls-remote` and commit titles from shallow anonymous clones in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 842 / 93 | 2026-11-22 | none | Lost 29 stars without a push. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 378 / 34 | 2026-12-20 | none | Six stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | one dependency-bump commit (23 cargo updates) | Still `v0.1.0`. README unchanged in substance. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-29 | about 15 commits | Work on not printing S3 endpoints, leader URLs or credentials in errors and logs, and on the SDK retrying safe land-path calls after a lost connection. Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 1 / 0 | 2026-12-26 | one security dependency bump | No tag. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-23 | none after 12-23 06:00 | Latest tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 4, 3, 0, 1 | 10-14 … 10-18 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion" or "redesigning source control" returned only unrelated
+projects (game and tabletop projects, OS package sets, a companion tool for an unrelated
+agent product of the same name). The broader "scion" + "source control" / "monorepo" /
+"anthropic" searches since 2026-10-13 found no new names at five stars or more.
+
+### What it means for Scion
+
+- Quiet week. No benchmark claims, releases or roadmap changes. The 2026-12-21 weekly table
+  stands; the next one is due Monday 2027-01-04.
+- The one active small project's theme, keeping configured URLs and credentials out of error
+  text, is general hygiene, not a feature gap. No issue opened.
+
+## 2026-12-28
+
+Quiet day; Monday, so the weekly table follows. Figures from the GitHub search API (direct
+lookups for other owners are not available to this routine); tags from anonymous `ls-remote`;
+PR titles from the search API. The 2026-12-24 … 2026-12-27 sections are still in the open notes
+PRs (#381–#384), held because `main`'s CI is red: `fmt + clippy + test` fails `cargo fmt
+--check` on one route line in the server's HTTP API module. Today's comparison uses the 12-27
+figures.
+
+| Repository | Stars / forks (12-27 → today) | Last push | Since 12-27 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 841 / 93 → 843 / 93 | 2026-11-22 | none | Still drifting around 840 (871 on 12-23). |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 376 / 34 → 377 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 191 / 25 → 192 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Repository description now claims workspaces in under 30 ms (the README claim read on 12-19 was under 50 ms); no code pushed since 11-05, no method published. |
+| `stigenai/scion` | 0 / 0 | 2026-12-28 | PRs opened: land-path SDK calls repeated after a lost connection; fixed arrays in its git delta scans; credentials from option values kept out of errors and logs; last bytes delivered at close. PR closed: the blame fix seen open on 12-27. | Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git`, `TheDancingDeveloper-org/graft`, `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 1, 0, 4, 3, 0, 1 | 10-14 … 12-26 | none | Latest `graft` tag still `v0.1.3`. |
+
+New since 12-27: none with five or more stars. Search hits created 2026-12-27/28 share the
+name only (the agent-oversight CLI pair seen yesterday, a companion for another product called
+Scion, an empty repository, a game page). "redesigning source control" still matches only
+`bnsd55/openscion`.
+
+### Weekly ahead / behind
+
+Last taken 2026-12-21 (above). No README or doc read this week changed a cell; the only edit is
+the `yuchenZhangTG/graft` benchmark claim. `?` means the README and docs do not say.
+
+| Feature | Scion | CarterT27 | tinyhumansai | bnsd55 | kianaaa19 | stigenai | graft (TheDancingDeveloper-org) | graft (yuchenZhangTG) | feder-cr |
+|---|---|---|---|---|---|---|---|---|---|
+| CLI | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Server-side land | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ server-side merge | ✓ |
+| Persistent store | ✓ Postgres + S3 | ✓ CockroachDB + S3 | ✓ SQLite, files | ✓ SQLite + files, Postgres | ✓ SQLite | ✓ SQLite or Postgres + S3 | ? | ✓ SQLite or S3 / GCS + Spanner | ✓ SQLite or Postgres + object store |
+| Derived data | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ? | ? | ✓ |
+| Daemon / cache tier | – planned | ✓ | ✓ | ✓ | – | ✓ | ✓ node | ✓ `graftd` + FUSE | ✓ |
+| Git import | ✓ | ✓ | ? | ✓ | ? | ? | ✓ | ? | ✓ shadow mode |
+| Git gateway | – non-goal | – | – | – | – | ✓ | – export only | – | ? |
+| Auth | ✓ GitHub, service principals, directory ACLs | ✓ tokens | ? | ✓ tokens, tickets | ✓ passwords, tokens | ✓ tokens, OIDC / GitHub, organizations | ✓ tokens | ? | ✓ per-agent tokens |
+| Web UI | ✓ | ? | ✓ | ? | ✓ | ✓ browse pages | ? | ✓ with code search | ? |
+| HTTP API | ✓ | ? | ✓ | ? | ✓ | ? | ? | ? | ? |
+| MCP | ✓ | ? | ? | ? | – | ✓ | ✓ (+ LSP) | ? | ? |
+| Benchmark | ✓ published method | ✓ | ✓ | ✓ | – | ✓ third-party suite | ✓ | claim only (< 30 ms workspace) | ✓ concurrent writers |
+| Release | – in progress | – | – | ✓ `v0.1.0` | – | ✓ `v0.1.12` | ✓ `v0.1.3` | – | ✓ `v0.4.2` |
+
+**Ahead:** unchanged — the only project with web UI, HTTP API and MCP together, GitHub sign-in
+and directory ACLs, on Postgres + S3 with a published benchmark method.
+**Behind:** unchanged — release (four projects tagged; #356, #281), daemon / cache tier (seven
+projects; #295), first-try weight (#265). A red `main` since 2026-12-23 also keeps Scion's own docs
+from landing, which is the more urgent gap this week.
+
+### What it means for Scion
+
+- No feature, release or benchmark moved; no issue opened (the newest claim is a faster number
+  without a method, and #295 / #345 already cover workspaces and benchmarks).
+- One project keeps credentials given as option values out of error messages and logs; worth a
+  glance at how `scn` and `scion-server` print option errors, too small for an issue.
+- `main` needs the one-line `cargo fmt --all` fix before any of the five notes PRs can merge.
+
+## 2026-12-27
+
+Quiet day; Sunday, so no weekly table (next one Monday 2026-12-28). Figures from the GitHub
+search API; tags from anonymous `ls-remote`; commit and PR titles from the search API. The
+2026-12-24 … 2026-12-26 sections are in the still-open notes PRs (#381–#383), held because
+`main`'s CI is red on a rustfmt change (see #383); today's comparison uses the 12-26 figures.
+
+| Repository | Stars / forks (12-26 → today) | Last push | Since 12-26 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 841 / 93 → 841 / 93 | 2026-11-22 | none | Unchanged. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 376 / 34 → 376 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 191 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-27 | PR merged: changeset prefixes need 12 characters; PR open: blame keeps a parent whose exact file a merge took | Latest tag still `v0.1.12`. |
+| `yumaitau/yuma-agent-git` | 1 / 0 | 2026-12-26 | one commit: security bump of its web worker's bundler | No tag. |
+| `TheDancingDeveloper-org/graft`, `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `VishiATChoudhary/graft` | 0, 4, 3, 0, 1 | 10-14 … 12-23 | none | Latest `graft` tag still `v0.1.3`. |
+
+New since 12-26: none with five or more stars. Two zero-star repositories created 2026-12-26
+(`AgenticCore/scion-orchard-js`, `AgenticCore/scion-orchard-rs`, an agent-oversight CLI)
+match "scion" by name only. Other searches ("redesigning source control"; "scion" with
+"monorepo", "source control" or "anthropic", ≥ 5 stars) returned only projects already listed.
+
+### What it means for Scion
+
+- Nothing changed in features, releases or benchmarks; the 2026-12-21 weekly table and the
+  2026-12-22 "map the post to the docs" idea stand. No issue opened.
+- Unique-prefix length for changeset ids is now a setting in one project (12 characters); a
+  small usability detail, not an idea worth an issue.
+
+## 2026-12-26
+
+Quiet day; Saturday, so no weekly table. Figures from the GitHub search API (direct lookups for
+other owners are still refused to this routine); tags from anonymous `ls-remote`; commit titles
+from the commit search API.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Since 12-23 | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 841 / 93 | 2026-11-22 | none | Lost 30 stars and 2 forks without a push, most likely accounts removed by GitHub. Latest tag still `v0.4.2`. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 376 / 34 | 2026-12-20 | none | Four stars without a push. Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | a push; no default-branch commit found by search | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion` | 0 / 0 | 2026-12-25 | one merge: TLS moved to a post-quantum-capable crypto backend | Latest tag still `v0.1.12`. |
+| `TheDancingDeveloper-org/graft` | 0 / 0 | 2026-12-23 | push, no new tag | Latest tag still `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-22 matching "scion", "redesigning source control", "scion monorepo", "scion anthropic"
+or "source control anthropic" returned only unrelated projects (a course project, an OS package
+set, an asset tracker, an editor-panel extension).
+
+### What it means for Scion
+
+- Nothing changed in features, releases or benchmarks; the 2026-12-21 weekly table and the
+  2026-12-22 "map the post to the docs" idea stand. No issue opened. The next weekly table is
+  due Monday 2026-12-28.
+
+## 2026-12-25
+
+Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
+available to this routine); tags from anonymous `ls-remote`. The 2026-12-24 section is in an
+unmerged notes PR (its CI stopped on a self-hosted runner with a full disk); the "12-24"
+column below uses its figures.
+
+| Repository | Stars / forks (12-24 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 839 / 93 → 840 / 93 | 2026-11-22 | none | The 12-24 drop (871 → 839) held; it was a count correction, not a trend. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 373 / 34 → 374 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 191 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | none | Still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-25, 12-23 | a push (first), no new tag | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-24: none with five or more stars. Searches for repositories created after
+2026-12-21 matching "scion", "redesigning source control" or "source control anthropic"
+returned only unrelated projects (a site redirect, an OS package set, a network course
+project, an asset tracker, two desktop assistants).
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-21 weekly table and the 2026-12-22 "map the post to the docs"
+  idea stand. No issue opened. Next weekly table: Monday 2026-12-28.
+
+## 2026-12-24
+
+Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
+available to this routine); tags from anonymous `ls-remote`, branches from a blobless clone
+in `/tmp`.
+
+| Repository | Stars / forks (12-23 → today) | Last push | Last 24 h | Noted |
+|---|---|---|---|---|
+| [feder-cr/git-ai](https://github.com/feder-cr/git-ai) | 871 / 95 → 839 / 93 | 2026-11-22 | none | Search reports 32 fewer stars and 2 fewer forks with no push; likely a count correction on GitHub's side. Watch tomorrow. |
+| [CarterT27/scion](https://github.com/CarterT27/scion) | 372 / 34 → 373 / 34 | 2026-12-20 | none | Still no tag. |
+| [tinyhumansai/openscion](https://github.com/tinyhumansai/openscion) | 189 / 25 → 191 / 25 | 2026-10-27 | none | GPL-3.0: metadata only. Stars keep coming without pushes. |
+| [bnsd55/openscion](https://github.com/bnsd55/openscion) | 31 / 5 → 31 / 5 | 2026-12-23 | a dependency-bot branch only | `main` unchanged since 2026-11-29; still `v0.1.0`. |
+| [yuchenZhangTG/graft](https://github.com/yuchenZhangTG/graft) | 24 / 0 → 24 / 0 | 2026-11-05 | none | Unchanged. |
+| `stigenai/scion`, `TheDancingDeveloper-org/graft` | 0, 0 | 12-23, 12-23 | pushes, no new tag | Latest tags still `v0.1.12` and `v0.1.3`. |
+| `rizaust/open-scion`, `adrianchifor/scn`, `kianaaa19/scionhub`, `yumaitau/yuma-agent-git`, `VishiATChoudhary/graft` | 4, 3, 0, 1, 1 | 10-14 … 12-10 | none | Unchanged. |
+
+New since 12-23: none with five or more stars. Searches for repositories created after
+2026-12-20 matching "scion source control", "scion monorepo", "scion anthropic",
+"redesigning source control" or "agent monorepo source control" returned nothing. A
+10-star `scion` repository created 2026-11-24 is an unrelated macOS-compatibility layer.
+
+### What it means for Scion
+
+- Nothing changed; the 2026-12-21 weekly table and the 2026-12-22 "map the post to the docs"
+  idea stand. No issue opened. Next weekly table: Monday 2026-12-28.
+
 ## 2026-12-23
 
 Quiet day. Figures from the GitHub search API (direct lookups for other owners are not
