@@ -146,11 +146,15 @@ rewrites only the directories on the changed paths: one changed file at depth fo
 Partly, once warm, and well ahead under concurrent landing. The figures below come from the
 README's Benchmarks table (`scripts/bench-real`, rendered from `docs/bench-real.csv`); older
 synthetic workloads against an in-process server are in [`BENCHMARKS.md`](BENCHMARKS.md). The
-targets are set in `docs/ROADMAP.md`: import within ten times git's time; warm `log` and
-`blame` and commit + `land` at or below git's time, cold `blame` within 5× git and cold path
-`log` within 20×; and, at the end of the performance pass under way, every row a multiple
-faster than git. Import is not
-expected to match git, because Scion writes every blob as its own object to a remote store,
+first release's acceptance limits were import within ten times git's time, cold `blame`
+within 5× git and cold path `log` within 20×; the 600-commit slice meets all three. The bar
+the performance work under way aims for is stricter, every row a multiple faster than git, and
+is set in [Performance bar](ARCHITECTURE.md#performance-bar): clone at or below 0.3× git's
+time, sparse clone 0.1×, `status` 0.03×, warm path `log` 0.3×, warm `blame` 0.1×, commit +
+`land` 0.5×, 16 writers 0.1×, warm import 0.5×, cold import at or below git, and cold `log`
+and `blame` within 2×. On the 600-commit slice, sparse clone, cold `blame` and the 16 writers
+(total, p50 and p99) meet that bar today; the other rows do not yet. Import is the row
+furthest from it, because Scion writes every blob as its own object to a remote store,
 and every tree and history page to the metadata database over the network, while git writes
 local packfiles. The comparison favours git where it can: git runs
 `status`, `log`, `blame` and `land` in a full clone, its best case, while `scn` runs them in a
@@ -161,16 +165,16 @@ The measurements, medians of three runs on the 600-commit slice `scripts/bench-r
 README table, taken on 2026-10-24 once the land worker rebased the next request while the
 previous one landed): a cold import, into
 an empty bucket, takes 11,629 ms against git's 1,386 ms (8.4×), where the object store's write
-rate is the bound, within the 10× criterion; a warm import, with the objects already stored,
+rate is the bound, within the first release's 10× limit; a warm import, with the objects already stored,
 takes 2,580 ms against 1,365 ms (1.9×). The README quotes the cold row. A full clone takes
 582 ms against git's 1,617 ms (0.36×) and a sparse clone 28 ms against 513 ms (0.05×); `status`
 takes 7 ms against 161 ms (0.04×). `log` and `blame` are measured cold (the first call for a
 new repository), warm, and once more from a second clone (server warm, client cold). Warm
 `blame` of one file at the tip takes 8 ms against git's 57 ms (0.14×), and warm path `log`
 16 ms against 22 ms (0.73×); from a second clone they take 9 ms against 61 ms and 18 ms
-against 23 ms. Cold, the path `log` takes 79 ms against git's 22 ms (3.6×; the criterion is
-20×) and the `blame` 56 ms against 49 ms (1.1×; the criterion is 5×). A single
-`scn commit --land` takes 52 ms against git's 43 ms (1.2×), above the at-or-below-git target:
+against 23 ms. Cold, the path `log` takes 79 ms against git's 22 ms (3.6×; the bar is
+2×) and the `blame` 56 ms against 49 ms (1.1×; the bar is 2×). A single
+`scn commit --land` takes 52 ms against git's 43 ms (1.2×), above the 0.5× bar:
 it is one round trip to land, but still a change request and the land worker. Sixteen writers
 landing at once, each editing a different file, all land in 295 ms against 3,022 ms for git's
 fetch-rebase-push retry loop (0.10×; p50 per land 207 ms against 2,045 ms, p99 285 ms against
