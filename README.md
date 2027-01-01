@@ -21,6 +21,10 @@ online and whose commits come mostly from coding agents.</b></p>
   <a href="docs/ARCHITECTURE.md">Architecture</a> ·
   <a href="docs/DATA_MODEL.md">Data model</a> ·
   <a href="#getting-started">Getting started</a> ·
+  <a href="#web-interface">Web interface</a> ·
+  <a href="docs/API.md">HTTP API</a> ·
+  <a href="docs/MCP.md">MCP</a> ·
+  <a href="docs/HOSTING.md">Hosting</a> ·
   <a href="#benchmarks">Benchmarks</a> ·
   <a href="docs/FAQ.md">FAQ</a> ·
   <a href="docs/ROADMAP.md">Roadmap</a> ·
@@ -582,6 +586,17 @@ The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](doc
 | Client | `scion-client`: `.scn/` layout, index, sparse profile, clone, checkout, commit and update; `scn`: the CLI |
 | Import | `scion-ingest`: git → Scion importer (`import`, `verify`), checkpoints and incremental sync |
 | Testing | `scion-sim`: seeded, hermetic simulation of the server with faults and restarts |
+
+Outside `crates/`:
+
+| Directory | What it holds |
+|---|---|
+| `migrations/` | The Postgres schema; `scion-server` and `scion-ingest` apply pending migrations at start |
+| `schemas/v1/` | One JSON Schema per `scn --json` command, plus the shared definitions and the error shape |
+| `deploy/` | The local compose stack, the production compose profile with its Caddyfile and `prod.env.example`, and the two server Dockerfiles (local build, release image) |
+| `infra/` | `cloud-run.sh`, the Google Cloud deployment ([`docs/HOSTING.md`](docs/HOSTING.md)) |
+| `scripts/` | The install script, the benchmark (`bench-real`) and its regression check, the release-notes generator, the production-profile test, the figure renderer, and the install and release-notes tests; each script's header says how to run it |
+| `docs/` | Architecture, data model, API, MCP, hosting, benchmarks, FAQ and roadmap; the figures in `docs/assets/` are generated |
 
 ## Development
 
