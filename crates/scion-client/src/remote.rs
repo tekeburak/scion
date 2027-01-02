@@ -348,19 +348,24 @@ fn causes(e: &dyn std::error::Error) -> String {
     out
 }
 
-/// A connected channel to `addr`, over TLS for `https://`.
-async fn connect_channel(addr: &str) -> Result<Channel, RemoteError> {
+/// The endpoint for `addr`: TLS for `https://`, and [`RPC_DEADLINE`] on
+/// every request and on connecting. A cache tier reaches its upstream
+/// through it.
+pub fn endpoint(addr: &str) -> Result<Endpoint, RemoteError> {
     let connect = |e| RemoteError::Connect(addr.to_owned(), e);
     let mut endpoint = Endpoint::from_shared(addr.to_owned()).map_err(connect)?;
     if addr.starts_with("https://") {
         endpoint = endpoint.tls_config(tls_config()?).map_err(connect)?;
     }
-    endpoint
-        .timeout(RPC_DEADLINE)
-        .connect_timeout(RPC_DEADLINE)
+    Ok(endpoint.timeout(RPC_DEADLINE).connect_timeout(RPC_DEADLINE))
+}
+
+/// A connected channel to `addr`, over TLS for `https://`.
+async fn connect_channel(addr: &str) -> Result<Channel, RemoteError> {
+    endpoint(addr)?
         .connect()
         .await
-        .map_err(connect)
+        .map_err(|e| RemoteError::Connect(addr.to_owned(), e))
 }
 
 /// Adds `authorization: Bearer <token>` to every request, when there is a

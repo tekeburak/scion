@@ -56,7 +56,7 @@ plane (teal): trees and blobs by id, developer machines → `scion-cache`, CI / 
 | `scn` | `crates/scn` | available | CLI. Talks to `scion-server` for the control plane and to the nearest object tier for trees/blobs. |
 | `scion-client` | `crates/scion-client` | available | Library behind `scn`: `.scn/` layout, index, sparse profiles, object resolution chain. |
 | `scion-daemon` | `crates/scion-daemon` | planned | Per-node object cache over a Unix socket; seeds from a snapshot manifest; owns the working-copy watcher for fast `status`. |
-| `scion-cache` | `crates/scion-cache` | planned | Regional memory+disk cache. Only talks upstream to `scion-server` (strict tiering). |
+| `scion-cache` | `crates/scion-cache` | in progress | Regional cache tier: serves `ObjectService` in front of one `scion-server` (strict tiering), forwarding every call with the caller's token; memory and disk tiers are planned. |
 | `scion-server` | `crates/scion-server` | available | Authoritative. Control-plane RPCs, object origin, derived-data computation, the serial land worker. |
 | `scion-store` | `crates/scion-store` | available | `MetadataStore` and `ObjectStore` traits; memory, Postgres, S3 implementations. |
 | `scion-derived` | `crates/scion-derived` | available | Derived-data framework and types. |
