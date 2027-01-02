@@ -8,6 +8,8 @@
 //! * [`Tree`]: a directory listing. Trees are *derived* from changesets by the
 //!   server, never stored inside a changeset. `TreeId = blake3(canonical(tree))`.
 //! * Blobs: raw file bytes. `BlobId = blake3(bytes)`.
+//! * [`Manifest`]: the tree and blob ids reachable from one changeset's root
+//!   tree, used to seed object caches. Keyed by its changeset, never hashed.
 //!
 //! The byte-level canonical encoding lives in [`canonical`] and is specified in
 //! `docs/DATA_MODEL.md`. It is deliberately *not* protobuf: hash stability must
@@ -20,6 +22,7 @@
 pub mod canonical;
 mod changeset;
 mod id;
+mod manifest;
 mod path;
 mod tree;
 
@@ -51,5 +54,6 @@ pub fn blob_too_large(len: usize) -> String {
 
 pub use changeset::{Changeset, FileChange, FileType, Identity, Timestamp};
 pub use id::{BlobId, ChangesetId, IdParseError, TreeId};
+pub use manifest::Manifest;
 pub use path::{PathComponent, PathError, RepoPath};
 pub use tree::{Tree, TreeEntry};

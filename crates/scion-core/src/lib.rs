@@ -13,6 +13,9 @@
 //!   through `PathHistory` (cost proportional to the number of changes to
 //!   that path, never to the length of history).
 //!
+//! * [`manifest`]: every tree and blob id a full clone of a changeset
+//!   fetches, read one tree depth at a time.
+//!
 //! Merge-base and ancestry are `SkipList::merge_base` / `SkipList::is_ancestor`.
 
 #![forbid(unsafe_code)]
@@ -24,7 +27,7 @@ pub use merge::{Conflict, Side, ThreeWay, merge, rebase};
 use futures_util::TryStreamExt;
 use scion_derived::{Deriver, PathHistory, RootTree, SkipList};
 use scion_types::{
-    BlobId, ChangesetId, FileType, PathComponent, RepoPath, Tree, TreeEntry, TreeId,
+    BlobId, ChangesetId, FileType, Manifest, PathComponent, RepoPath, Tree, TreeEntry, TreeId,
 };
 
 pub use scion_derived::{DeriveError as Error, Result};
@@ -262,6 +265,36 @@ pub async fn path_log(
         .map_ok(|e| e.last_changed())
         .try_collect()
         .await
+}
+
+/// The snapshot manifest of `changeset`: every tree (the root included) and
+/// blob reachable from its root tree, each once. One metadata read per tree
+/// depth, and a subtree shared by several directories is read once.
+pub async fn manifest(ctx: &Deriver<'_>, changeset: ChangesetId) -> Result<Manifest> {
+    let mut trees = std::collections::BTreeSet::new();
+    let mut blobs = std::collections::BTreeSet::new();
+    let mut level = vec![ctx.derive::<RootTree>(changeset).await?.0];
+    while !level.is_empty() {
+        level.retain(|id| trees.insert(*id));
+        let found = ctx.meta.get_trees(ctx.repo, &level).await?;
+        let mut next = Vec::new();
+        for (id, tree) in level.iter().zip(found) {
+            for entry in tree.ok_or(Error::MissingTree(*id))?.entries.into_values() {
+                match entry {
+                    TreeEntry::Tree { id } => next.push(id),
+                    TreeEntry::Blob { id, .. } => {
+                        blobs.insert(id);
+                    }
+                }
+            }
+        }
+        level = next;
+    }
+    Ok(Manifest {
+        changeset,
+        trees,
+        blobs,
+    })
 }
 
 #[cfg(test)]
@@ -626,5 +659,53 @@ mod tests {
                 Ok(())
             })?;
         }
+    }
+
+    #[tokio::test]
+    async fn manifest_lists_what_a_full_clone_fetches_once_each() {
+        let store = MemoryStore::with_repo(REPO);
+        let p = |s: &str| RepoPath::new(s).unwrap();
+        let mut c = BTreeMap::new();
+        // `a` and `b` are identical subtrees; `same` and `a/x` share content.
+        for dir in ["a", "b"] {
+            c.insert(p(&format!("{dir}/x")), tracked(b"x"));
+            c.insert(p(&format!("{dir}/deep/y")), tracked(b"y"));
+        }
+        c.insert(p("same"), tracked(b"x"));
+        c.insert(p("top"), tracked(b"top"));
+        let cs = store
+            .put_changeset(&changeset(vec![], c, "c0"))
+            .await
+            .unwrap();
+        let counting = CountingMeta::new(&store);
+        let d = Deriver::new(REPO, &counting, &store);
+        let root = d.derive::<RootTree>(cs).await.unwrap().0;
+        let (queries, tree_gets) = (counting.queries(), counting.tree_gets());
+
+        let m = manifest(&d, cs).await.unwrap();
+        // Past the root tree lookup, one read per depth (root, a = b, deep), each
+        // tree read once although `a` and `b` share it.
+        let root_lookup = 1;
+        assert_eq!(counting.queries() - queries, root_lookup + 3);
+        assert_eq!(counting.tree_gets() - tree_gets, 3);
+
+        // What a clone lays out: every file's blob, and every tree on the way.
+        let files = materialize(&store, root).await;
+        let blobs: std::collections::BTreeSet<_> = files.values().map(|f| f.0).collect();
+        let mut trees = std::collections::BTreeSet::from([root]);
+        let mut stack = vec![root];
+        while let Some(id) = stack.pop() {
+            for entry in d.tree(id).await.unwrap().entries.into_values() {
+                if let TreeEntry::Tree { id } = entry {
+                    trees.insert(id);
+                    stack.push(id);
+                }
+            }
+        }
+        assert_eq!(m.changeset, cs);
+        assert_eq!(m.blobs, blobs);
+        assert_eq!(m.blobs.len(), 3, "x, y and top");
+        assert_eq!(m.trees, trees);
+        assert_eq!(m.trees.len(), 3, "root, a = b, deep");
     }
 }

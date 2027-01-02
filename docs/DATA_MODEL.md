@@ -144,6 +144,22 @@ tag u8 = 0x01   Blob:  id BlobId, kind u8 (as above), size u64
 The empty tree encodes as `53 43 54 52 00 01 00 00 00 00 00 00 00 00` and has id
 `blake3` of those 14 bytes (see `tests/golden/empty_tree.hash`).
 
+### Manifest (`SCMF`, version 1)
+
+A snapshot manifest lists what a full clone of one changeset fetches. It is stored under its
+changeset's key, not under a hash of its bytes, and is never part of any other object's hash.
+
+```
+magic      4 bytes   "SCMF"
+version    u16       1
+changeset  ChangesetId
+trees      seq(TreeId)   every tree reachable from the root tree, the root included
+blobs      seq(BlobId)   every blob those trees name
+```
+
+Both sequences are strictly increasing in byte order, so each id appears once and there is one
+encoding per manifest; decoders reject anything else.
+
 ### Worked example
 
 `tests/golden/full_changeset.bin` is the canonical encoding of a changeset mirroring the
