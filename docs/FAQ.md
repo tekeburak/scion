@@ -36,7 +36,7 @@ The same comparison, part by part:
 | Content ids | BLAKE3 over Scion's own canonical encoding, never a protobuf encoding ([identifiers](DATA_MODEL.md#identifiers)) | available, differs |
 | Trees and history as derived data | Trees, path history, blame and skip lists derived on the server ([derived data](ARCHITECTURE.md#derived-data)) | available |
 | Sparse thin clients | `scn clone --sparse`; the server answers history and blame | available |
-| Cache hierarchy in front of the server | Regional cache and per-node daemon, seeded from snapshot manifests ([snapshots](ARCHITECTURE.md#snapshots-and-seeding)) | planned |
+| Cache hierarchy in front of the server | Regional cache and per-node daemon, seeded from snapshot manifests ([snapshots](ARCHITECTURE.md#snapshots-and-seeding)); the server serves the manifests and `scn clone --objects` points a clone's object traffic at a separate address | in progress |
 | A single `main` | `main` plus `release/*`, and no other server ref ([branches](#why-are-there-no-branches)) | available, differs |
 
 ## Why are there no branches?

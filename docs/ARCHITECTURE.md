@@ -293,8 +293,9 @@ once (put-if-absent, never overwritten); the daemons that seed from it are plann
 tiers ([roadmap](ROADMAP.md)).
 
 A snapshot is a **manifest**, not an archive: the set of tree and blob ids reachable from a
-changeset's root tree (optionally per sparse profile), written to the object store. A new node's
-daemon fetches the manifest and pulls the listed objects from its regional cache in parallel. No
+changeset's root tree, for the whole changeset (there is no per-sparse-profile manifest; a sparse
+clone still fetches only the directories it takes), written to the object store. A new node's daemon
+fetches the manifest and pulls the listed objects from its regional cache in parallel. No
 tier ever holds a materialized copy of the repository.
 
 ### Identity and access
