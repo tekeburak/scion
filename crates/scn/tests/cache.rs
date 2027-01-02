@@ -1,18 +1,25 @@
 //! `scn` through a `scion-cache` in front of the server: the same
-//! changesets as going direct, and an unreachable server is `UNAVAILABLE`
-//! naming it.
+//! changesets as going direct, a warm cache fetches no object upstream but
+//! still asks the server who may read, and an unreachable server is
+//! `UNAVAILABLE` naming it.
 
 use std::path::Path;
 use std::process::Command;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use scion_proto::v1::GetTreeRequest;
 use scion_proto::v1::object_service_client::ObjectServiceClient;
+use scion_proto::v1::{GetObjectsRequest, GetTreeRequest};
 use scion_server::TokenKey;
 use scion_store::{Grant, MemoryStore, MetadataStore, Role, SERVER_GRANTS};
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
+use tonic::body::Body;
+use tonic::codegen::http::Request;
+use tonic::transport::server::TcpIncoming;
+
+/// The gRPC method of every request the server was sent.
+type Seen = Arc<Mutex<Vec<String>>>;
 
 fn key() -> TokenKey {
     TokenKey::from_hex(&"5c".repeat(32)).unwrap()
@@ -20,7 +27,8 @@ fn key() -> TokenKey {
 
 /// A server on its own runtime, so that stopping it (sending on the
 /// returned channel) also closes every connection it accepted.
-fn start_server() -> (String, oneshot::Sender<()>, std::thread::JoinHandle<()>) {
+fn start_server(seen: &Seen) -> (String, oneshot::Sender<()>, std::thread::JoinHandle<()>) {
+    let seen = seen.clone();
     let (addr_tx, addr_rx) = std::sync::mpsc::channel();
     let (stop_tx, stop_rx) = oneshot::channel::<()>();
     let thread = std::thread::spawn(move || {
@@ -33,12 +41,23 @@ fn start_server() -> (String, oneshot::Sender<()>, std::thread::JoinHandle<()>) 
                 role: Role::Admin,
             };
             store.put_grant(SERVER_GRANTS, &admin).await.unwrap();
+            let routes = scion_server::routes(store.clone(), store, key(), None)
+                .await
+                .unwrap();
+            let record = tower::ServiceBuilder::new().map_request(move |req: Request<Body>| {
+                seen.lock().unwrap().push(req.uri().path().to_owned());
+                req
+            });
             let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
             addr_tx
                 .send(format!("http://{}", listener.local_addr().unwrap()))
                 .unwrap();
+            let serve = tonic::transport::Server::builder()
+                .layer(record)
+                .add_routes(routes)
+                .serve_with_incoming(TcpIncoming::from(listener));
             tokio::select! {
-                r = scion_server::serve(listener, store.clone(), store, key(), None) => r.unwrap(),
+                r = serve => r.unwrap(),
                 _ = stop_rx => {}
             }
         });
@@ -57,9 +76,13 @@ async fn start_cache(upstream: &str) -> String {
 }
 
 fn token() -> String {
+    token_for("sp:test")
+}
+
+fn token_for(principal: &str) -> String {
     key()
         .issue(
-            "sp:test",
+            principal,
             std::time::SystemTime::now() + Duration::from_secs(3600),
         )
         .unwrap()
@@ -84,7 +107,7 @@ fn scn(dir: &Path, args: &[&str]) -> String {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn clone_commit_and_land_through_the_cache() {
-    let (server, stop, thread) = start_server();
+    let (server, stop, thread) = start_server(&Seen::default());
     let cache = start_cache(&server).await;
     let dir = tempfile::tempdir().unwrap();
     scn(dir.path(), &["init", &server, "mono"]);
@@ -158,4 +181,83 @@ async fn clone_commit_and_land_through_the_cache() {
     let down = client.get_tree(req).await.unwrap_err();
     assert_eq!(down.code(), tonic::Code::Unavailable, "{down}");
     assert!(down.message().contains(&server), "{down}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_warm_cache_fetches_no_object_upstream() {
+    let seen = Seen::default();
+    let (server, _stop, _thread) = start_server(&seen);
+    let cache = start_cache(&server).await;
+    let dir = tempfile::tempdir().unwrap();
+    scn(dir.path(), &["init", &server, "mono"]);
+    scn(dir.path(), &["clone", &server, "mono", "wc"]);
+    let wc = dir.path().join("wc");
+    for d in ["a", "a/b", "a/b/c", "d"] {
+        std::fs::create_dir_all(wc.join(d)).unwrap();
+        for f in 0..3 {
+            std::fs::write(wc.join(format!("{d}/f{f}")), format!("{d} {f}\n")).unwrap();
+        }
+    }
+    scn(&wc, &["add", "."]);
+    scn(&wc, &["commit", "-m", "tree"]);
+    assert!(scn(&wc, &["land"]).starts_with("landed "));
+
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "cold", "--objects", &cache],
+    );
+    seen.lock().unwrap().clear();
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "warm", "--objects", &cache],
+    );
+    let upstream: Vec<String> = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|m| m.starts_with("/scion.v1.ObjectService/"))
+        .cloned()
+        .collect();
+    assert!(
+        upstream.iter().any(|m| m.ends_with("/HasBlobs")),
+        "no access check: {upstream:?}"
+    );
+    assert!(
+        upstream.iter().all(|m| m.ends_with("/HasBlobs")),
+        "object fetches past a warm cache: {upstream:?}"
+    );
+    for d in ["a", "a/b/c", "d"] {
+        assert_eq!(
+            std::fs::read(dir.path().join(format!("warm/{d}/f2"))).unwrap(),
+            format!("{d} 2\n").into_bytes()
+        );
+    }
+
+    // A principal with no grant is refused though every object is cached.
+    let root = scion_client::Remote::with_token(&server, &token())
+        .await
+        .unwrap()
+        .get_ref("mono", "main")
+        .await
+        .unwrap()
+        .root_tree;
+    let mut client = ObjectServiceClient::connect(cache).await.unwrap();
+    let stranger = format!("Bearer {}", token_for("sp:stranger"));
+    let mut req = tonic::Request::new(GetTreeRequest {
+        id: root.as_bytes().to_vec(),
+        repo: "mono".into(),
+    });
+    req.metadata_mut()
+        .insert("authorization", stranger.parse().unwrap());
+    let refused = client.get_tree(req).await.unwrap_err();
+    assert_eq!(refused.code(), tonic::Code::PermissionDenied, "{refused}");
+    let mut req = tonic::Request::new(GetObjectsRequest {
+        repo: "mono".into(),
+        subtrees: vec![root.as_bytes().to_vec()],
+        ..GetObjectsRequest::default()
+    });
+    req.metadata_mut()
+        .insert("authorization", stranger.parse().unwrap());
+    let refused = client.get_objects(req).await.err().unwrap();
+    assert_eq!(refused.code(), tonic::Code::PermissionDenied, "{refused}");
 }
