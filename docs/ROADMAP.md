@@ -5,7 +5,7 @@ ones. The README describes what Scion does today and what comes next in product 
 names no phase; this file is where the numbering lives.
 
 <p align="center">
-  <img src="assets/roadmap.svg" width="800" alt="Phases 0 to 3, 6, 5, 7 and 11 done; phases 10 and 9 in progress; then phases 4 and 8 planned in that order">
+  <img src="assets/roadmap.svg" width="800" alt="Phases 0 to 3, 6, 5, 7, 11 and 9 done; phases 10 and 4 in progress; then phase 8 planned">
 </p>
 
 | Phase | Scope | Status |
@@ -21,7 +21,7 @@ names no phase; this file is where the numbering lives.
 | 10 | Performance: trees and history pages in Postgres, streaming object plane, one-round-trip land, memos; every benchmark row a multiple faster than git | in progress |
 | 11 | Web interface and agent API: server-rendered pages, GitHub login, HTTP/JSON API, MCP server, `scn --json` | done |
 | 9 | Release and hosting: versioned binaries, server image, production compose profile, a hosted instance, five-minute quickstart | done |
-| 4 | `scion-cache` and `scion-daemon` tiers, manifest-based seeding | planned |
+| 4 | `scion-cache` and `scion-daemon` tiers, manifest-based seeding | in progress |
 | 8 | Virtualized checkouts (FUSE / NFS) | planned |
 
 Phases run in table order, with one exception: Phase 10 runs **in parallel** with Phase 7, on
@@ -527,3 +527,85 @@ accounting. Backup and restore of the metadata database is the managed platform'
   proxy, what the image holds); the README's status lists installable releases; the status
   figures show Phase 9 done. *Accepted when* `scripts/render-assets.py --check` passes and every
   command in `docs/HOSTING.md` and the quickstart matches the scripts it names.
+
+## Phase 4: cache and daemon tiers
+
+The object plane gets its two missing tiers, `scion-cache` (regional, memory and disk) and
+`scion-daemon` (per node, over a Unix socket), each one binary that serves the same
+`ObjectService` as the server. Decisions that hold for every step:
+
+- **Strict tiering, no fallback.** A daemon's only upstream is a cache and a cache's only
+  upstream is a server; an unreachable upstream is `UNAVAILABLE` naming it, never a retry
+  against the next tier. The control plane keeps going to the server directly.
+- **Access is the server's, per request.** A tier holds no credentials and no grants. It
+  forwards the caller's token upstream, and before answering any request from its cache it
+  checks the caller once per request (not per object) with an empty `HasBlobs` for the named
+  repository, so a revoke still takes effect on the next request. No new RPC for it.
+- **Same answers as the server.** Trees are cached under `(repo, id)` as the server scopes them,
+  blobs and blame nodes under their id; writes (`PutBlobs`, `PutBlob`, `PutTree`) are forwarded
+  and never acknowledged locally, and what they upload enters the cache.
+- **Bounded and verified.** Memory is bounded by byte weight with `moka`; the disk tier by a
+  byte budget; each bound is one constant. Bytes read from disk or upstream are hashed against
+  their id before they are served (boundary validation). Evicting a cache entry is not deleting
+  an object: the object store stays append-only and garbage collection stays a non-goal.
+- **Manifests are whole-changeset.** `snapshots/{repo}/{changeset}.manifest` lists every tree and
+  blob id reachable from the changeset's root tree, sorted, written once with the canonical
+  primitives. Sparse seeding keeps using `GetObjects`' whole-directory expansion; there is no
+  per-profile manifest.
+- **Lane B's files.** `scion-proto` gains one RPC (4.2) and `scion-client/src/status.rs` one
+  call (4.9); each PR names the touch.
+
+- **4.1 Manifest encoding and writer.** `scion-types` gains `Manifest { changeset, trees,
+  blobs }` encoded with `canonical.rs` primitives (a new type, so `FORMAT_VERSION` and the
+  existing golden fixtures do not change; one new fixture is added), and `scion-core` a
+  function that walks a changeset's root tree and returns it. *Accepted when* the new golden
+  fixture passes and a test shows a changeset's manifest lists exactly the ids a full clone of
+  it fetches.
+- **4.2 `GetManifest`.** `ObjectService.GetManifest(repo, changeset)` needs `reader`, returns the
+  manifest, and writes it to the object store on first request (put-if-absent, never
+  overwritten). *Accepted when* an e2e test reads a manifest twice with one object written, and a
+  caller without a grant gets `PERMISSION_DENIED`.
+- **4.3 A separate object address in the client.** `scion-client` opens the object plane on its
+  own channel; `scn clone --objects <addr>` records it in `.scn/` and every later command uses
+  it, and without it both planes go to the server as today. *Accepted when* an e2e test clones,
+  commits and lands with `--objects` set to a second listener of the same server and the
+  control-plane address sees no object RPC.
+- **4.4 `scion-cache` pass-through.** New crate and binary `scion-cache` (`SCION_UPSTREAM`,
+  listen address) serving `ObjectService` by forwarding every call, with the caller's token and
+  a per-request deadline, to the server over `scion-client`'s TLS-capable channel. *Accepted
+  when* clone, commit and land through the cache give the same changesets as going direct, and a
+  stopped server makes the cache answer `UNAVAILABLE` naming the upstream.
+- **4.5 Memory cache and single flight.** The cache answers trees, blobs and manifests from a
+  byte-bounded `moka` cache after the per-request access check, and concurrent misses for one id
+  share one upstream fetch. *Accepted when* a second client cloning the same changeset through
+  the cache causes no upstream object fetch (only the access checks), and a client without a
+  grant is refused even for cached objects.
+- **4.6 Disk tier.** `SCION_CACHE_DIR` holds content-addressed files (written to a temporary name,
+  then renamed) under a byte budget evicted by least-recent use; each file is hashed against its
+  id on read and a mismatch is dropped and fetched again. *Accepted when* a restarted cache serves
+  a clone without upstream object fetches, and a corrupted file is refetched, not served.
+- **4.7 `scion-daemon`.** New crate and binary serving the cache's `ObjectService` code on a Unix
+  socket, memory tier only, whose one upstream is a cache (`SCION_CACHE`); `scn clone --objects
+  unix:<path>` uses it. *Accepted when* an e2e test clones and lands through daemon → cache →
+  server, and with the cache stopped the daemon answers `UNAVAILABLE` naming the cache, with no
+  request reaching the server.
+- **4.8 Seeding from a manifest.** `scion-daemon seed <repo> <rev>` resolves the revision,
+  fetches its manifest through the cache and pulls the listed objects in parallel batches of
+  256 into the daemon. *Accepted when* a clone on a seeded node makes no object fetch past the
+  daemon, and seeding a 2,330-file slice makes `ceil(ids / 256) + 1` upstream requests.
+- **4.9 Working-copy watcher.** The daemon watches working copies registered by `scn` (inotify
+  through `notify`, asked about first if it carries a build script) and answers which paths
+  changed since the index was last written; `scn status` asks it when `.scn/` names a daemon
+  and walks only those paths, otherwise walks as today. *Accepted when* a test edits one file in
+  a large tree and status through the daemon stats only that path and reports the same result
+  as the walk.
+- **4.10 Shipping the tiers.** The release archives carry `scion-cache` and `scion-daemon`
+  (Linux only, as the server), `scripts/install.sh` installs them, the production compose profile
+  gains an optional cache service, and `docs/HOSTING.md` says how to run a regional cache and a
+  node daemon. *Accepted when* the release dry run lists both binaries in each Linux archive and
+  `scripts/prod-profile-test.sh` clones once through the profile's cache.
+- **4.11 Docs.** `docs/ARCHITECTURE.md` marks both tiers and "Snapshots and seeding" available,
+  `docs/DATA_MODEL.md` drops *planned* from the manifest row, the README's status lists the
+  caches in product terms, and the status figures show Phase 4 done. *Accepted when*
+  `scripts/render-assets.py --check` passes and every command in the docs matches a binary's
+  `--help`.

@@ -64,7 +64,7 @@ ROADMAP = [
     ("10", "Performance", "active"),
     ("11", "Web interface, agent API", "done"),
     ("9", "Release and hosting", "done"),
-    ("4", "Cache + daemon tiers", "planned"),
+    ("4", "Cache + daemon tiers", "active"),
     ("8", "Virtual checkouts (FUSE / NFS)", "planned"),
 ]
 # Phases run in the order listed: git import comes right after the server and CLI so real
