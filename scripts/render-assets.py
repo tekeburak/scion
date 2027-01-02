@@ -174,11 +174,11 @@ def architecture_svg():
     # tiers
     b.append(box(470, 470, 250, 120, stroke=TEAL, dashed=True))
     b.append(t(595, 518, "scion-daemon", 22, TEXT, 700, "middle", mono=True))
-    b.append(t(595, 548, "per node · planned", 16, MUTED, 400, "middle"))
+    b.append(t(595, 548, "per node · in progress", 16, MUTED, 400, "middle"))
     b.append(t(595, 572, "seeds from snapshot manifest", 15, MUTED, 400, "middle"))
     b.append(box(810, 330, 260, 120, stroke=TEAL, dashed=True))
     b.append(t(940, 378, "scion-cache", 22, TEXT, 700, "middle", mono=True))
-    b.append(t(940, 408, "regional · planned", 16, MUTED, 400, "middle"))
+    b.append(t(940, 408, "regional · in progress", 16, MUTED, 400, "middle"))
     b.append(t(940, 432, "memory + disk", 15, MUTED, 400, "middle"))
 
     b.append(box(1150, 190, 380, 260, stroke=AMBER, sw=3))
@@ -197,7 +197,7 @@ def architecture_svg():
         b.append(t(1240, 630 + i * 20, s, 14, MUTED, 400, "middle", mono=True))
     b.append(box(1350, 560, 180, 170, stroke=TEAL))
     b.append(t(1440, 600, "object store", 22, TEXT, 700, "middle"))
-    for i, s in enumerate(["blobs/{id}", "blame nodes", "snapshots · planned", "S3-compatible"]):
+    for i, s in enumerate(["blobs/{id}", "blame nodes", "snapshot manifests", "S3-compatible"]):
         b.append(t(1440, 630 + i * 20, s, 14, MUTED, 400, "middle", mono=True))
 
     # control plane: both clients -> server
@@ -225,8 +225,8 @@ def architecture_svg():
     b.append(f'<line x1="{lx + 200}" y1="{ly}" x2="{lx + 240}" y2="{ly}" stroke="{TEAL}" stroke-width="3"/>')
     b.append(t(lx + 252, ly + 6, "object plane", 16, MUTED))
     b.append(box(lx + 392, ly - 12, 40, 24, stroke=TEAL, r=6, dashed=True, sw=2))
-    b.append(t(lx + 444, ly + 6, "planned tier", 16, MUTED))
-    b.append(t(lx, ly + 46, "Today both planes go to scion-server directly; no tier holds a "
+    b.append(t(lx + 444, ly + 6, "tier in progress", 16, MUTED))
+    b.append(t(lx, ly + 46, "Without --objects both planes go to scion-server directly; no tier holds a "
                             "materialized copy of the repository.", 16, MUTED))
     return svg(h, "Scion architecture: clients, daemon, cache, server, Postgres and object store", b)
 
