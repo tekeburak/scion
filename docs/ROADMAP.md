@@ -563,8 +563,9 @@ The object plane gets its two missing tiers, `scion-cache` (regional, memory and
   exactly the ids a full clone of it fetches, each once.
 - **4.2 `GetManifest`.** `ObjectService.GetManifest(repo, changeset)` needs `reader`, returns the
   manifest, and writes it to the object store on first request (put-if-absent, never
-  overwritten). *Accepted when* an e2e test reads a manifest twice with one object written, and a
-  caller without a grant gets `PERMISSION_DENIED`.
+  overwritten); a manifest read back from the store is decoded strictly, and the decoder gets a
+  fuzz target beside the tree's. *Accepted when* an e2e test reads a manifest twice with one
+  object written, and a caller without a grant gets `PERMISSION_DENIED`.
 - **4.3 A separate object address in the client.** `scion-client` opens the object plane on its
   own channel; `scn clone --objects <addr>` records it in `.scn/` and every later command uses
   it, and without it both planes go to the server as today. *Accepted when* an e2e test clones,
