@@ -20,6 +20,7 @@ Scion follows it and where it departs.
   - [Performance bar](#performance-bar)
   - [Web interface and agent API](#web-interface-and-agent-api)
   - [Ingestion](#ingestion)
+- [Deployment](#deployment)
 - [Non-goals (first 12 months)](#non-goals-first-12-months)
 
 ## Principles
@@ -497,6 +498,34 @@ history.
 
 `scion-ingest` reads git repositories with `gix` (pure Rust, `zlib-rs`, no network features);
 the dependency stays in that crate so no other crate builds it.
+
+## Deployment
+
+**One binary per tier.** Each tier is one static executable, configured only by environment
+variables: `scion-server` serves the gRPC services on `:7420` and, with `--web <addr>`, the web
+interface and `/api/v1` from the same process, and also carries the operator commands
+(`token`, `grant`, `revoke`, `backfill`) that work on the stores directly. `scn`, `scion-ingest` and
+`scion-mcp` are the clients and tools; `scion-cache` and `scion-daemon` will be one binary each
+(*planned*). A `v*` tag builds every binary as a static musl executable for `x86_64` and
+`aarch64` Linux (`scn` also for macOS), packs one archive per target with `SHA256SUMS`, and
+opens a draft release; `scripts/install.sh` installs the archive for the machine after checking
+it against that file. Nothing else publishes a release.
+
+**What the image holds.** `ghcr.io/<owner>/scion-server:<version>` is the release archive's
+static `scion-server` on a distroless base with CA roots and a non-root user: no shell, no
+package manager, no repository data. State lives only in Postgres and the S3 bucket
+(principle 4); the image can be replaced, or rolled back to the previous one, at any time. A
+deployment runs one server process, kept running, because each repository's serial land
+worker lives in it ([Landing changes](#landing-changes)).
+
+**TLS at the proxy.** The server speaks plain HTTP/2 and never holds a certificate. A proxy in
+front terminates TLS on one `https://` address and routes by content type: `application/grpc`
+to `:7420` (h2c, streams unbuffered), everything else to the web interface. The production
+compose profile (`deploy/compose.prod.yml`) does this with Caddy and a Let's Encrypt
+certificate; the Google Cloud deployment (`infra/cloud-run.sh`, commands in
+[`HOSTING.md`](HOSTING.md)) puts the same Caddy configuration in the Cloud Run instance behind
+the platform's own TLS. Clients verify the address against the webpki roots plus
+`SSL_CERT_FILE`, which is how a private certificate authority is trusted.
 
 ## Non-goals (first 12 months)
 
