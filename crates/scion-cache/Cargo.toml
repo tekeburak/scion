@@ -8,8 +8,10 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+bytes.workspace = true
 clap = { version = "4.6", features = ["derive", "env"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
+moka = { version = "0.12.16", default-features = false, features = ["future"] }
 scion-client.workspace = true
 scion-proto.workspace = true
 scion-types.workspace = true
