@@ -132,8 +132,9 @@ Gerçek bir açık kaynak reponun 600 commit'lik geçmişiyle git'e karşı öl�
 aynı anda `land` eden 16 yazar 295 ms'de bitiriyor (git 3.022 ms), clone 582 ms (git 1.617 ms),
 sparse clone 28 ms (git 513 ms), `status` 7 ms (git 161 ms), sıcak `blame` 8 ms (git 57 ms)
 sürüyor; aynı reponun 6.008 commit'lik daha büyük diliminde clone 905 ms (git 18.076 ms),
-sıcak `blame` 12 ms (git 447 ms) ve iki dilimi her gece koşan bir CI işi, scion / git oranı
-`main`'deki son yeşil koşuya göre %20'den fazla büyüyen satırda kırmızıya dönüyor.
+sıcak `blame` 12 ms (git 447 ms) sürüyor ve her gece iki dilimi de koşan bir CI işi, bir
+satırın scion / git oranı `main`'deki son yeşil koşuya göre %20'den fazla büyürse kırmızıya
+dönüyor.
 Git'in önde olduğu yerler de açıkça yazılı: tek bir commit + `land` 52 ms (git 43 ms), boş
 bucket'a içe aktarma git'in 8,4 katı (nesneler zaten varken 1,9 katı), soğuk yol `log`'u 3,6,
 soğuk `blame` 1,1 katı sürüyor (büyük dilimde soğuk içe aktarma 9,6 katı).
