@@ -508,10 +508,10 @@ the dependency stays in that crate so no other crate builds it.
 variables: `scion-server` serves the gRPC services on `:7420` and, with `--web <addr>`, the web
 interface and `/api/v1` from the same process, and also carries the operator commands
 (`token`, `grant`, `revoke`, `backfill`) that work on the stores directly. `scn`, `scion-ingest` and
-`scion-mcp` are the clients and tools; `scion-cache` and `scion-daemon` are one binary each
-(not yet in the release archives). A `v*` tag builds every binary as a static musl executable for `x86_64` and
-`aarch64` Linux (`scn` also for macOS), packs one archive per target with `SHA256SUMS`, and
-opens a draft release; `scripts/install.sh` installs the archive for the machine after checking
+`scion-mcp` are the clients and tools; `scion-cache` and `scion-daemon` are one binary each.
+A `v*` tag builds `scn`, `scion-server`, `scion-ingest` and `scion-mcp` (not yet the cache tiers)
+as static musl executables for `x86_64` and `aarch64` Linux (`scn` also for macOS), packs one
+archive per target with `SHA256SUMS`, and opens a draft release; `scripts/install.sh` installs the archive for the machine after checking
 it against that file. Nothing else publishes a release.
 
 **What the image holds.** `ghcr.io/<owner>/scion-server:<version>` is the release archive's
