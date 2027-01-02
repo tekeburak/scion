@@ -20,6 +20,7 @@
 pub mod canonical;
 mod changeset;
 mod id;
+mod manifest;
 mod path;
 mod tree;
 
@@ -51,5 +52,6 @@ pub fn blob_too_large(len: usize) -> String {
 
 pub use changeset::{Changeset, FileChange, FileType, Identity, Timestamp};
 pub use id::{BlobId, ChangesetId, IdParseError, TreeId};
+pub use manifest::Manifest;
 pub use path::{PathComponent, PathError, RepoPath};
 pub use tree::{Tree, TreeEntry};

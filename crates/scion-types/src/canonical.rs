@@ -24,18 +24,20 @@
 //! byte order of the key; decoders reject unsorted or duplicate keys. Decoders
 //! also reject trailing bytes, so there is exactly one valid encoding per value.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::{
-    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, PathComponent, RepoPath,
-    Timestamp, Tree, TreeEntry, TreeId,
+    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, Manifest, PathComponent,
+    RepoPath, Timestamp, Tree, TreeEntry, TreeId,
 };
 
 /// Magic prefix of a canonical changeset.
 pub const CHANGESET_MAGIC: &[u8; 4] = b"SCCS";
 /// Magic prefix of a canonical tree.
 pub const TREE_MAGIC: &[u8; 4] = b"SCTR";
-/// Current format version for both object kinds.
+/// Magic prefix of a canonical snapshot manifest.
+pub const MANIFEST_MAGIC: &[u8; 4] = b"SCMF";
+/// Current format version for every object kind.
 pub const FORMAT_VERSION: u16 = 1;
 
 /// Error produced when decoding a canonical byte string.
@@ -472,6 +474,47 @@ impl Decode for Tree {
     }
 }
 
+// ---- Manifest --------------------------------------------------------------
+
+impl Encode for Manifest {
+    fn encode(&self, w: &mut Writer) {
+        w.buf.extend_from_slice(MANIFEST_MAGIC);
+        w.u16(FORMAT_VERSION);
+        w.id(self.changeset.as_bytes());
+        w.seq(self.trees.iter(), |w, id| w.id(id.as_bytes()));
+        w.seq(self.blobs.iter(), |w, id| w.id(id.as_bytes()));
+    }
+}
+
+/// A `seq(id)` whose ids are strictly increasing.
+fn decode_id_set<T: Ord>(
+    r: &mut Reader<'_>,
+    from_bytes: fn([u8; 32]) -> T,
+) -> Result<BTreeSet<T>, CanonicalError> {
+    let n = r.seq_len()?;
+    let mut set = BTreeSet::new();
+    for _ in 0..n {
+        let id = from_bytes(r.id()?);
+        if set.last().is_some_and(|prev| *prev >= id) {
+            return Err(CanonicalError::UnsortedKeys);
+        }
+        set.insert(id);
+    }
+    Ok(set)
+}
+
+impl Decode for Manifest {
+    fn decode_from(r: &mut Reader<'_>) -> Result<Self, CanonicalError> {
+        r.magic(*MANIFEST_MAGIC)?;
+        r.version()?;
+        Ok(Manifest {
+            changeset: ChangesetId::from_bytes(r.id()?),
+            trees: decode_id_set(r, TreeId::from_bytes)?,
+            blobs: decode_id_set(r, BlobId::from_bytes)?,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -565,6 +608,41 @@ mod tests {
             Changeset::decode(&w.into_vec()),
             Err(CanonicalError::InvalidPath(_))
         ));
+    }
+
+    #[test]
+    fn manifest_encoding_is_fixed() {
+        let m = Manifest {
+            changeset: ChangesetId::from_bytes([0xc5; 32]),
+            trees: BTreeSet::from([TreeId::from_bytes([0x33; 32]), TreeId::from_bytes([1; 32])]),
+            blobs: BTreeSet::from([BlobId::from_bytes([0x22; 32])]),
+        };
+        let mut want = b"SCMF\x00\x01".to_vec();
+        want.extend([0xc5; 32]);
+        want.extend(2u64.to_be_bytes());
+        want.extend([1; 32]);
+        want.extend([0x33; 32]);
+        want.extend(1u64.to_be_bytes());
+        want.extend([0x22; 32]);
+        let bytes = m.encode_to_vec();
+        assert_eq!(bytes, want);
+        assert_eq!(Manifest::decode(&bytes), Ok(m));
+    }
+
+    #[test]
+    fn rejects_unsorted_and_duplicate_manifest_ids() {
+        for ids in [[[2; 32], [1; 32]], [[1; 32], [1; 32]]] {
+            let mut w = Writer::new();
+            w.buf.extend_from_slice(MANIFEST_MAGIC);
+            w.u16(FORMAT_VERSION);
+            w.id(&[0; 32]);
+            w.u64(0); // trees
+            w.seq(ids.iter(), Writer::id);
+            assert_eq!(
+                Manifest::decode(&w.into_vec()),
+                Err(CanonicalError::UnsortedKeys)
+            );
+        }
     }
 
     #[test]
