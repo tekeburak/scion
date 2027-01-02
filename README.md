@@ -57,13 +57,13 @@ Scion is that design, built on boring infrastructure:
 - **Thin, sparse clients.** A working copy holds the directories you asked for; everything
   else is fetched by immutable id, so every object request names content that never changes
   and any tier can answer it from cache. Today clients fetch from the server directly; the
-  per-node daemon and regional cache tiers are planned.
+  regional cache tier is being built and the per-node daemon follows it.
 - **One `main`.** The only server-side refs are `main` and `release/*`. Work in progress is an
   anonymous head the client tracks; landing is a server-side rebase onto `main`, so there is
   nothing to push and no merge queue to wait in.
 
 <p align="center">
-  <img src="docs/assets/architecture.svg" width="800" alt="Architecture: clients send control-plane RPCs to scion-server; objects flow daemon to cache to server, where the daemon and cache tiers are planned and clients reach the server directly today; the server stores metadata in Postgres and objects in an S3-compatible store">
+  <img src="docs/assets/architecture.svg" width="800" alt="Architecture: clients send control-plane RPCs to scion-server; objects flow daemon to cache to server, where the cache tier is in progress, the daemon tier is planned and clients reach the server directly today; the server stores metadata in Postgres and objects in an S3-compatible store">
 </p>
 
 ## Status
@@ -193,6 +193,12 @@ What works today:
   `main` stays linear and nothing landed is lost or written twice; fuzz targets cover every
   boundary that reads untrusted bytes (changeset, tree and derived-object decoding, tokens,
   the three-way merge and the write requests), and their corpus is replayed on every test run.
+- **Regional cache, built from source** (`scion-cache`, not yet in the release archives): it
+  serves the object plane in front of one server, asks the server whether the caller may read
+  before every answer, keeps trees, blobs and manifests in a byte-bounded memory tier with one
+  upstream fetch per id however many callers miss at once, and with `SCION_CACHE_DIR` keeps
+  trees and blobs in a disk tier that survives restarts. `scn clone --objects <cache>` points a
+  clone at it.
 - **Benchmarks** against git on two pinned slices of a real repository (600 and 6,008
   commits), from clone and `blame` to 16 writers landing at once, with the numbers [below](#benchmarks).
 
@@ -432,7 +438,7 @@ changeset's parents and never stored in the changeset itself. Clients keep a spa
 copy and resolve every tree and blob by immutable id, so every object request is cacheable and
 no tier needs repository maintenance. The design puts a strict cache hierarchy in that path,
 per-node daemon → regional cache → authoritative server; today the server answers directly,
-and the two cache tiers are next on the roadmap.
+the regional cache is in progress and the per-node daemon comes next.
 
 <p align="center">
   <img src="docs/assets/changeset.svg" width="800" alt="A changeset: repo, parents, author, committer, message, file_changes and extra; file changes point at blobs; trees, path history, blame and the skip list are derived">
@@ -600,7 +606,7 @@ The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](doc
 | Format | `scion-types`: ids, changesets, trees, the canonical encoding and golden hashes |
 | Storage | `scion-store`: `MetadataStore` / `ObjectStore` traits; memory, Postgres and S3 implementations |
 | Algorithms | `scion-derived` (root tree, path history, blame, skip list), `scion-core` (diff, log, merge-base, merge, rebase), `scion-diff3` |
-| Network | `scion-proto` (gRPC schema), `scion-server` (control plane, object origin, land worker) |
+| Network | `scion-proto` (gRPC schema), `scion-server` (control plane, object origin, land worker), `scion-cache` (regional object cache, in progress) |
 | Web | `scion-web`: the web interface's server-rendered pages, served in process by `scion-server --web` |
 | Agents | `scion-mcp`: the MCP server agents run, a client of the HTTP/JSON API |
 | Client | `scion-client`: `.scn/` layout, index, sparse profile, clone, checkout, commit and update; `scn`: the CLI |

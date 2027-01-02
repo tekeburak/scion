@@ -16,7 +16,7 @@
 <text x="595" y="572" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="15" fill="#93a1b8" font-weight="400" text-anchor="middle">seeds from snapshot manifest</text>
 <rect x="810" y="330" width="260" height="120" rx="14" fill="#151d2e" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="8 6"/>
 <text x="940" y="378" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="22" fill="#e8edf5" font-weight="700" text-anchor="middle">scion-cache</text>
-<text x="940" y="408" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="middle">regional · planned</text>
+<text x="940" y="408" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="middle">regional · in progress</text>
 <text x="940" y="432" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="15" fill="#93a1b8" font-weight="400" text-anchor="middle">memory + disk</text>
 <rect x="1150" y="190" width="380" height="260" rx="14" fill="#151d2e" stroke="#f5b545" stroke-width="3"/>
 <text x="1340" y="238" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="26" fill="#e8edf5" font-weight="700" text-anchor="middle">scion-server</text>
@@ -36,7 +36,7 @@
 <text x="1440" y="600" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="22" fill="#e8edf5" font-weight="700" text-anchor="middle">object store</text>
 <text x="1440" y="630" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#93a1b8" font-weight="400" text-anchor="middle">blobs/{id}</text>
 <text x="1440" y="650" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#93a1b8" font-weight="400" text-anchor="middle">blame nodes</text>
-<text x="1440" y="670" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#93a1b8" font-weight="400" text-anchor="middle">snapshots · planned</text>
+<text x="1440" y="670" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#93a1b8" font-weight="400" text-anchor="middle">snapshot manifests</text>
 <text x="1440" y="690" font-family="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#93a1b8" font-weight="400" text-anchor="middle">S3-compatible</text>
 <line x1="364" y1="228" x2="1144" y2="228" stroke="#f5b545" stroke-width="3" marker-end="url(#a-amber)"/>
 <text x="560" y="214" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="17" fill="#f5b545" font-weight="600" text-anchor="start">control plane: changesets, refs, log, diff, blame, land</text>
@@ -54,6 +54,6 @@
 <line x1="264" y1="668" x2="304" y2="668" stroke="#2dd4bf" stroke-width="3"/>
 <text x="316" y="674" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">object plane</text>
 <rect x="456" y="656" width="40" height="24" rx="6" fill="#151d2e" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="508" y="674" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">planned tier</text>
+<text x="508" y="674" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">not yet released</text>
 <text x="64" y="714" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" fill="#93a1b8" font-weight="400" text-anchor="start">Today both planes go to scion-server directly; no tier holds a materialized copy of the repository.</text>
 </svg>
