@@ -8,7 +8,7 @@ use futures_util::{StreamExt, TryStreamExt, stream};
 use scion_proto::trace::{span, timed};
 use scion_store::{MetadataStore, ObjectStore};
 use scion_types::{BlobId, Changeset, ChangesetId};
-use tokio::sync::mpsc;
+use tokio::sync::{OnceCell, mpsc};
 use tokio::task::JoinHandle;
 use tokio_stream::wrappers::ReceiverStream;
 
@@ -25,6 +25,9 @@ const MAP_AHEAD: usize = 8;
 const MAP_THREADS: usize = 2;
 /// Most changesets created in one batch.
 const BATCH: usize = 64;
+/// Blobs of the first uploaded commit whose presence decides whether the
+/// run checks the presence of every blob before uploading it.
+const PROBE: usize = 16;
 
 /// The only ref an import creates or moves.
 pub const MAIN_REF: &str = "main";
@@ -119,11 +122,13 @@ pub async fn import(
     let (mapper, rx) = spawn_mapper(git.git_dir(), repo, pending, imported.clone());
 
     let (uploaded_tx, uploaded_rx) = mpsc::channel(BATCH);
+    let probe = OnceCell::new();
+    let probe = &probe;
     let upload_all = async move {
         let mut ready = ReceiverStream::new(rx)
             .map(|mapped| async move {
                 let (commit, Mapped { changeset, blobs }) = mapped?;
-                upload(objects, commit, blobs).await?;
+                upload(objects, commit, blobs, probe).await?;
                 Ok::<_, IngestError>((commit, changeset))
             })
             .buffered(UPLOAD_AHEAD);
@@ -192,18 +197,41 @@ async fn create(
     Ok(created)
 }
 
-/// Upload the blobs of `commit` the store does not have yet: one presence
-/// check, then the missing ones concurrently.
+/// Upload the blobs of `commit` the store does not have yet.
+///
+/// A blob upload is a conditional `PUT` that never overwrites, so checking
+/// presence first only saves the upload of a blob already stored, and costs
+/// one `HEAD` per blob otherwise. The first commit with blobs decides for the
+/// whole run, from `PROBE` of its blobs kept in `probe`: if any is stored, the
+/// store holds this history (an import into a second repository of the same
+/// bucket) and every commit checks its blobs, then uploads the missing ones;
+/// if none is, every commit uploads its blobs without a check.
 async fn upload(
     objects: &dyn ObjectStore,
     commit: ObjectId,
     blobs: BTreeMap<BlobId, Bytes>,
+    probe: &OnceCell<bool>,
 ) -> Result<(), IngestError> {
     let store_err = |e: scion_store::StoreError| IngestError::Store(commit, e.to_string());
-    let ids: Vec<_> = blobs.keys().copied().collect();
-    let present = timed("has_blobs", objects.has_blobs(&ids))
+    if blobs.is_empty() {
+        return Ok(());
+    }
+    let check = *probe
+        .get_or_try_init(|| async {
+            let sample: Vec<_> = blobs.keys().take(PROBE).copied().collect();
+            let present = timed("has_blobs", objects.has_blobs(&sample)).await?;
+            Ok(present.contains(&true))
+        })
         .await
         .map_err(store_err)?;
+    let present = if check {
+        let ids: Vec<_> = blobs.keys().copied().collect();
+        timed("has_blobs", objects.has_blobs(&ids))
+            .await
+            .map_err(store_err)?
+    } else {
+        vec![false; blobs.len()]
+    };
     let _put = span("put");
     stream::iter(
         blobs
