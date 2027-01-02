@@ -99,7 +99,7 @@ or on your own server:
 - **Running your own server.** `deploy/compose.prod.yml` runs the server image, Postgres and
   Caddy terminating TLS on one `https://` address with a Let's Encrypt certificate; `scn`
   checks `https://` servers against the public certificate authorities plus any in
-  `SSL_CERT_FILE`. The README's "Run your own server" section has the commands.
+  `SSL_CERT_FILE`. The README's "Getting started" section has the commands.
 - **Running on Google Cloud.** `infra/cloud-run.sh` creates and updates a server on Cloud Run
   with Cloud SQL and a Cloud Storage bucket behind one `https://` address;
   [`docs/HOSTING.md`](HOSTING.md) covers the first deploy, upgrades, rollback and key rotation.

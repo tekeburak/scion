@@ -167,14 +167,17 @@ What works today:
   `ghcr.io/tekeburak/scion-server:<version>` for `linux/amd64` and `linux/arm64`: the static
   `scion-server` on a distroless base, running as a non-root user, configured by the
   environment variables listed in `crates/scion-server/src/main.rs`. No release has been
-  tagged yet; until then, build from source as below.
+  tagged yet; until then, build from source as [Getting started](#getting-started) says.
 - **Production compose profile** ([`deploy/compose.prod.yml`](deploy/compose.prod.yml)): the
   server image, Postgres on a volume, your own S3 bucket and Caddy terminating TLS on one
   `https://` address with a Let's Encrypt certificate; `scn` and `scion-mcp` reach the gRPC
   services and browsers the web interface through it. Every secret comes from one env file,
   [`deploy/prod.env.example`](deploy/prod.env.example) lists them. The release workflow brings
-  the profile up with a local certificate authority and logs in, inits, clones, commits and
-  lands through it.
+  the profile up with a local certificate authority and runs the quickstart through it, from
+  the install script to a landed change and a public repository page.
+- **Five-minute quickstart** ([Getting started](#getting-started)): install, bring your own
+  server up, sign in, create a repository, land a first change and make it public; CI times
+  the same commands and fails past five minutes.
 - **Google Cloud deployment** ([`infra/cloud-run.sh`](infra/cloud-run.sh)): one script creates
   and updates a server on Cloud Run with Cloud SQL and a Cloud Storage bucket, behind one
   `https://` address; [`docs/HOSTING.md`](docs/HOSTING.md) covers the first deploy, upgrades,
@@ -189,8 +192,46 @@ What works today:
 
 ## Getting started
 
-On a machine with Docker (with compose) and the Rust toolchain, from a checkout of this
-repository:
+Five minutes from nothing to a landed change and a public repository page, on your own
+server: a machine with Docker (with compose 2.24+) whose DNS name points at it, ports 80
+and 443 open, and an S3 bucket that already exists. From a checkout of this repository:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/tekeburak/scion/main/scripts/install.sh | sh
+cp deploy/prod.env.example prod.env   # fill in every value; keep it private
+docker compose -f deploy/compose.prod.yml --env-file prod.env up -d
+# the first admin: sign in with GitHub (needs the OAuth app in prod.env)
+docker compose -f deploy/compose.prod.yml --env-file prod.env exec scion-server \
+    scion-server grant '*' github:<your login> admin
+scn login https://scion.example.com   # the SCION_DOMAIN from prod.env
+scn init https://scion.example.com demo
+scn clone https://scion.example.com demo && cd demo
+echo hello >README.md
+scn add README.md
+scn commit -m "add README" --author "Ada <ada@example.com>"   # or set SCN_AUTHOR
+scn land                              # the server lands it on main
+scn access grant anyone reader        # public: https://scion.example.com/demo
+```
+
+The install script puts `scn`, `scion-server`, `scion-ingest` and `scion-mcp` (macOS: `scn`)
+into `~/.local/bin`, checked against the release's `SHA256SUMS`; `SCION_VERSION` picks a
+release other than the latest. Caddy obtains and renews the certificate itself, and sends
+`scn`'s gRPC and the web interface through the one `https://` address. CI runs these commands
+against the production profile on every release build and fails past five minutes. On a
+hosted instance, skip the compose steps: its admin grants you access, and you start at
+`scn login`.
+
+Until the first release is tagged there is neither an archive nor an image to pull: install
+`scn` with `cargo install --locked --path crates/scn`, build the image with
+`docker build -f deploy/scion-server.Dockerfile -t ghcr.io/tekeburak/scion-server:local .`
+and set `SCION_VERSION=local` in `prod.env`. To upgrade, change `SCION_VERSION` (or rebuild
+the `local` image) and run the same `up -d`; Postgres keeps its volume. To run on Google
+Cloud instead (Cloud Run, Cloud SQL, Cloud Storage), follow [`docs/HOSTING.md`](docs/HOSTING.md).
+
+### A local stack from the checkout
+
+For working on Scion itself, or trying it without a domain and a bucket: on a machine with
+Docker (with compose) and the Rust toolchain, from a checkout of this repository:
 
 ```sh
 # Postgres, S3 (RustFS) and scion-server on 127.0.0.1:7420, its web interface on
@@ -345,32 +386,6 @@ cd imported-scn && scn log && scn blame README.txt   # "one" to "three" blame to
 Run `import` again after new git commits and it imports only those and fast-forwards `main`;
 an interrupted import resumes the same way. If the git history was rewritten under an import,
 `import` names the commit `main` is at and writes nothing.
-
-### Run your own server
-
-On a machine with Docker whose DNS name points at it and whose ports 80 and 443 are open,
-from a checkout of this repository:
-
-```sh
-# no release is tagged yet, so there is no image to pull: build one from this
-# checkout and set SCION_VERSION=local in prod.env
-docker build -f deploy/scion-server.Dockerfile -t ghcr.io/tekeburak/scion-server:local .
-cp deploy/prod.env.example prod.env   # fill in every value; keep it private
-docker compose -f deploy/compose.prod.yml --env-file prod.env up -d
-# the first admin: sign in with GitHub (needs the OAuth app in prod.env), then
-docker compose -f deploy/compose.prod.yml --env-file prod.env exec scion-server \
-    scion-server grant '*' github:<your login> admin
-scn login https://scion.example.com   # the SCION_DOMAIN from prod.env
-scn init https://scion.example.com demo
-```
-
-The bucket must already exist; Caddy obtains and renews the certificate itself. Once releases
-are tagged, `SCION_VERSION` names one (`ghcr.io/tekeburak/scion-server:<version>`, pulled on
-`up`) and the build step goes away. To upgrade, change `SCION_VERSION` in `prod.env` (or
-rebuild the `local` image) and run the same `up -d`; Postgres keeps its volume.
-
-To run on Google Cloud instead (Cloud Run, Cloud SQL, Cloud Storage), follow
-[`docs/HOSTING.md`](docs/HOSTING.md).
 
 ## Web interface
 
@@ -565,8 +580,7 @@ The work in flight and the work planned after it, in order:
   and has the land worker prepare the next change request while the previous one lands.
 - **Releases and hosting** (in progress). The first tagged release, with its notes written
   from the changes merged since the previous one; a hosted instance brought up with the Google
-  Cloud deployment script; and a five-minute quickstart from the install script to a landed
-  change.
+  Cloud deployment script; and the docs that describe the deployment.
 - **Cache tiers** (planned). A regional cache and a per-node daemon in front of the server,
   seeded from snapshot manifests; today clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.
@@ -595,7 +609,7 @@ Outside `crates/`:
 | `schemas/v1/` | One JSON Schema per `scn --json` command, plus the shared definitions and the error shape |
 | `deploy/` | The local compose stack, the production compose profile with its Caddyfile and `prod.env.example`, and the two server Dockerfiles (local build, release image) |
 | `infra/` | `cloud-run.sh`, the Google Cloud deployment ([`docs/HOSTING.md`](docs/HOSTING.md)) |
-| `scripts/` | The install script, the benchmark (`bench-real`) and its regression check, the release-notes generator, the production-profile test, the figure renderer, and the install and release-notes tests; each script's header says how to run it |
+| `scripts/` | The install script, the benchmark (`bench-real`) and its regression check, the release-notes generator, the timed quickstart through the production profile, the figure renderer, and the install and release-notes tests; each script's header says how to run it |
 | `docs/` | Architecture, data model, API, MCP, hosting, benchmarks, FAQ and roadmap; the figures in `docs/assets/` are generated |
 
 ## Development
@@ -614,9 +628,10 @@ Outside `crates/`:
 #   shellcheck -s sh scripts/install.sh scripts/install-test.sh && sh scripts/install-test.sh
 # a release's notes, as the release workflow writes them (needs git and awk):
 #   scripts/release-notes <previous tag> <tag> && sh scripts/release-notes-test.sh
-# the production compose profile, end to end through Caddy, against a server image tagged
+# the quickstart, timed, through the production profile and Caddy: a release directory as the
+# release workflow packs it (archives and SHA256SUMS) and a server image tagged
 # ghcr.io/tekeburak/scion-server:<version> (needs Docker with compose 2.24+ and curl):
-#   shellcheck -s sh scripts/prod-profile-test.sh && sh scripts/prod-profile-test.sh <version> <scn>
+#   shellcheck -s sh scripts/prod-profile-test.sh && sh scripts/prod-profile-test.sh <version> <dist>
 # the hosted instance on Google Cloud (docs/HOSTING.md) is deployed with the gcloud CLI
 # (https://cloud.google.com/sdk/docs/install); --dry-run prints its commands without it:
 #   shellcheck -s sh infra/cloud-run.sh && SCION_GCP_PROJECT=p SCION_GCP_REGION=europe-west1 \
@@ -659,7 +674,8 @@ CI runs the formatting, lint, test, doc, integration, fuzz, install-script and d
 checks above on Linux, on self-hosted runners (the header of `.github/workflows/ci.yml` says
 how they behave), and the release-notes test and the deployment script's dry run with the
 install-script checks; a nightly job runs the benchmark on both slices, and the release
-workflow runs the production compose profile end to end. The figure check and the MCP
+workflow runs the quickstart end to end through the production compose profile, timed
+against five minutes. The figure check and the MCP
 inspector are run by hand. macOS is covered by
 developing on it.
 Every change lands through a pull request from within the project; issues and pull requests

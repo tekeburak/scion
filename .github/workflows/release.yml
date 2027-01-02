@@ -13,7 +13,8 @@
 # CoreFoundation) that exist only in Apple's SDK, and the server tier runs on
 # Linux anyway. The same run builds the scion-server image for linux/amd64 and
 # linux/arm64 from the static binaries and checks it serves, alone and in the
-# production compose profile behind Caddy; a tag pushes it to
+# production compose profile behind Caddy, where the README's quickstart runs
+# timed from the install script on; a tag pushes it to
 # ghcr.io/<owner>/scion-server:<version>. The runners behave as the header of
 # ci.yml says.
 name: Release
@@ -29,6 +30,7 @@ on:
       - deploy/compose.prod.yml
       - deploy/Caddyfile
       - scripts/prod-profile-test.sh
+      - scripts/install.sh
 
 concurrency:
   group: release-${{ github.ref }}
@@ -238,7 +240,9 @@ jobs:
           cd "$RUNNER_TEMP" && rm -rf clone && "$scn" clone "$grpc" image-smoke clone
           test -d clone
           echo "the image served the list page and a clone of image-smoke"
-      - name: the production profile lands through one https address
+      - name: the five-minute quickstart, through the production profile
+        # The README's quickstart from the install script to a public page,
+        # timed against five minutes; the time goes into the job summary.
         # The runner's Docker has no compose plugin; a pinned one, checked
         # against its published sum, lives in this job's DOCKER_CONFIG only.
         env:
@@ -251,7 +255,7 @@ jobs:
           echo "$COMPOSE_SHA256  $DOCKER_CONFIG/cli-plugins/docker-compose" | sha256sum -c -
           chmod 755 "$DOCKER_CONFIG/cli-plugins/docker-compose"
           docker compose version
-          sh scripts/prod-profile-test.sh "$VERSION" "$RUNNER_TEMP/scn"
+          sh scripts/prod-profile-test.sh "$VERSION" dist
       - name: push
         if: github.ref_type == 'tag'
         run: |
