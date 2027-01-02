@@ -365,8 +365,11 @@ measurement script (`scripts/bench-real`) stays in the repository. Toward the ba
 and history pages moved from the object store to the metadata database (as the reference design
 keeps them), the object plane gained batch RPCs (`GetObjects`, `HasBlobs`, `PutBlobs`), landing
 became one round trip (`CommitAndLand`, behind `scn commit --land`) and the land worker
-prepares the next request while the previous one lands. Not every row meets the bar yet; the
-Benchmarks table shows which, and [`docs/ROADMAP.md`](ROADMAP.md) lists the remaining steps.
+prepares the next request while the previous one lands. Not every row meets the bar yet: on
+the 600-commit slice, sparse clone (0.05×), cold `blame` (1.1×) and the 16 writers (0.10× in
+total, 0.09× at p99) do, and the other rows do not; the Benchmarks tables give each row's
+ratio, [the FAQ](FAQ.md#is-it-faster-than-git) compares each with its target, and
+[`docs/ROADMAP.md`](ROADMAP.md) lists the remaining steps.
 
 ### Web interface and agent API
 
