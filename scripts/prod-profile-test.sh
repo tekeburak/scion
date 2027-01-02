@@ -1,18 +1,25 @@
 #!/bin/sh
-# Brings deploy/compose.prod.yml up with Caddy's local certificate authority
-# and checks that `scn`, given a token, inits, clones, commits and lands
-# through the one https:// address. The image
-# ghcr.io/tekeburak/scion-server:<version> must already be loaded; the bucket
-# comes from a RustFS added for the test, and Caddy's port is a free one.
+# The README's five-minute quickstart, timed: installs `scn` with
+# scripts/install.sh from a release directory on disk, brings
+# deploy/compose.prod.yml up with Caddy's local certificate authority, and with
+# a service-principal token in place of `scn login` inits, clones, commits,
+# lands and makes the repository public through the one https:// address. It
+# fails past five minutes and writes the measured time to $GITHUB_STEP_SUMMARY
+# when that is set. The release directory holds the archives and SHA256SUMS the
+# release workflow packs; the image ghcr.io/tekeburak/scion-server:<version>
+# must already be loaded; the bucket comes from a RustFS added for the test, and
+# Caddy's port is a free one.
 #
-#   scripts/prod-profile-test.sh <version> <path to scn>
+#   scripts/prod-profile-test.sh <version> <release directory>
 set -eu
 
+start="$(date +%s)"
 version="$1"
-scn="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+dist="$(cd "$2" && pwd)"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
 project="scion-prod-test-$$"
+limit=300
 
 # Compose prefers the shell's variables to the env file's.
 unset SCION_VERSION SCION_DOMAIN POSTGRES_PASSWORD SCION_TOKEN_KEY AWS_ENDPOINT AWS_ALLOW_HTTP \
@@ -76,6 +83,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# The install script reads a release laid out as GitHub serves one.
+mkdir -p "$tmp/releases/download"
+ln -s "$dist" "$tmp/releases/download/v$version"
+SCION_RELEASE_URL="file://$tmp/releases" SCION_VERSION="$version" SCION_INSTALL_DIR="$tmp/bin" \
+	sh "$root/scripts/install.sh"
+scn="$tmp/bin/scn"
+
 compose up -d --quiet-pull
 port="$(compose port caddy 443 | sed 's/.*://')"
 url="https://localhost:$port"
@@ -106,7 +120,15 @@ echo "through the proxy" >README.md
 "$scn" add README.md
 "$scn" commit -m "first change through the production profile"
 "$scn" land
+"$scn" access grant anyone reader
 cd "$tmp"
 "$scn" clone "$url" prod-test check
 [ "$(cat check/README.md)" = "through the proxy" ] || { echo "FAIL: main does not hold the landed change" >&2; exit 1; }
-echo "ok: login, init, clone, commit and land through $url"
+curl -sf --cacert "$tmp/root.crt" "$url/prod-test" | grep -q README.md ||
+	{ echo "FAIL: the public repository's page does not list README.md without a session" >&2; exit 1; }
+
+elapsed=$(($(date +%s) - start))
+line="quickstart: install, profile up, init, clone, commit, land and public page in ${elapsed}s (limit ${limit}s)"
+echo "$line"
+[ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "$line" >>"$GITHUB_STEP_SUMMARY"
+[ "$elapsed" -le "$limit" ] || { echo "FAIL: the quickstart took ${elapsed}s, over ${limit}s" >&2; exit 1; }

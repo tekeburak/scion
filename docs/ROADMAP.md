@@ -515,10 +515,14 @@ accounting. Backup and restore of the metadata database is the managed platform'
   release workflow puts its output into the draft release. *Accepted when* a test over a
   fixture history produces the expected notes and an unknown phase number fails the script.
 - **9.11 Five-minute quickstart.** The README's "Getting started" starts from the install
-  script and a server address (the hosted instance, or the production profile for one's own),
-  then logs in, clones a public demo repository, commits and lands; a CI job runs the same
-  commands against the production profile and fails past five minutes. *Accepted when* the
-  job is green and its measured time is printed in the job summary.
+  script and one's own server (the production profile): the first admin's grant, then logs in,
+  inits a demo repository, clones, commits, lands and makes it public with
+  `scn access grant anyone reader`; for the hosted instance it says access is granted by its
+  admin, since `anyone` reads only through the web interface and a clone needs a grant
+  (#392). `scripts/prod-profile-test.sh` runs the same commands against the production profile
+  in the release workflow's image job, installing `scn` from the run's archives with
+  `scripts/install.sh` and logging in with a service-principal token, and fails past five
+  minutes. *Accepted when* the job is green and its measured time is printed in the job summary.
 - **9.12 Docs.** `docs/ARCHITECTURE.md` gains "Deployment" (one binary per tier, TLS at the
   proxy, what the image holds); the README's status lists installable releases; the status
   figures show Phase 9 done. *Accepted when* `scripts/render-assets.py --check` passes and every
