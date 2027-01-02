@@ -79,15 +79,17 @@ merges and reverts run on the server. A [web interface](#web-interface), an HTTP
 an MCP server serve people and agents. Releases are installable: a tag publishes static Linux
 and macOS binaries that one script installs after checking their checksums, and a server image
 that runs behind one `https://` address on your own machine or on Google Cloud, from the
-[five-minute quickstart](#getting-started) on. The cache and daemon tiers follow (see
-[What's next](#whats-next)).
+[five-minute quickstart](#getting-started) on. The server already serves snapshot manifests and
+a clone can send its object traffic to a separate address; the cache and daemon tiers that use
+them are in progress (see [What's next](#whats-next)).
 
 What works today:
 
 - **`scion-server`**: the control-plane and object gRPC services over Postgres + S3 — `log`,
   `diff`, `path_log`, `merge_base`, `blame`, `create_changeset`, `move_ref`, `rebase`, `merge`,
   `revert`, change requests — plus `backfill`, which derives a type for a repository's whole history
-  ahead of the first request.
+  ahead of the first request. `GetManifest` returns a changeset's snapshot manifest, the
+  sorted ids of every tree and blob it reaches, built on first request and stored once.
 - **Change requests and the land worker**: a submitted head is landed by one serial worker
   per repository, in submission order, rebased onto the current `main` on the server and
   moved in with a single compare-and-swap. While one request's swap is in flight, the worker
@@ -112,7 +114,9 @@ What works today:
   at the same time, with no `update` in between, is the CI end-to-end test. An `https://`
   server address is checked against the public certificate authorities, plus the
   certificates in `SSL_CERT_FILE` for a private one; the server itself speaks plain HTTP/2
-  behind a proxy that terminates TLS.
+  behind a proxy that terminates TLS. `scn clone --objects <addr>` sends object reads and
+  uploads to a second address, recorded in the working copy for every later command, while
+  history, landing and every other request still go to the server.
 - **`scion-ingest`**: imports a git history into Scion (one changeset per commit, renames and
   copies kept for `blame`, the git sha kept in the changeset), resumes from checkpoints, syncs
   incrementally, refuses a rewritten upstream, and `verify` compares every imported tree with
@@ -579,8 +583,11 @@ The work in flight and the work planned after it, in order:
   performance pass that already batches clone and commit, lands a commit in one round trip, answers a warm
   `log` or `blame` from memory, has `status` list only the directories whose entries changed
   and has the land worker prepare the next change request while the previous one lands.
-- **Cache tiers** (planned). A regional cache and a per-node daemon in front of the server,
-  seeded from snapshot manifests; today clients talk to the server directly.
+- **Cache tiers** (in progress). A regional cache and a per-node daemon in front of the server,
+  seeded from snapshot manifests. The server builds and stores those manifests, and a clone can
+  already point its object traffic at a separate address; next is the regional cache, first
+  forwarding every object request to the server, then answering from memory and disk. Until it
+  ships, clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.
 
 The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](docs/ROADMAP.md).
