@@ -276,6 +276,7 @@ pub async fn clone(
         &Config {
             server: server.to_owned(),
             repo: repo.to_owned(),
+            objects: remote.object_address().map(str::to_owned),
         },
     )?;
     ws.write_sparse(&sparse)?;

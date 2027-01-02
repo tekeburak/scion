@@ -293,7 +293,7 @@ hashed into a changeset; a fresh `scn clone` writes a new one.
 
 | File | Holds | Format |
 |---|---|---|
-| `config` | server address and repository name | TOML |
+| `config` | server address, repository name and, when cloned with `--objects`, the object-plane address | TOML |
 | `state` | `current_head`, `base` and local labels (above) | TOML |
 | `sparse` | the sparse profile: one path per line, `#` comments; empty for the whole repository | text |
 | `index` | every checked-out file and the directories that hold nothing else | binary, below |

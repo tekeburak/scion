@@ -36,6 +36,10 @@ pub struct Config {
     pub server: String,
     /// Repository name on that server.
     pub repo: String,
+    /// Where the object plane goes, if not to the server: a cache tier
+    /// chosen at clone time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub objects: Option<String>,
 }
 
 /// A local label for a changeset this client cares about.
@@ -281,11 +285,26 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_config_without_an_object_address_sends_objects_to_the_server() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = Config {
+            server: "http://127.0.0.1:7070".into(),
+            repo: "mono".into(),
+            objects: None,
+        };
+        let ws = Workspace::init(dir.path(), &config).unwrap();
+        let text = std::fs::read_to_string(dir.path().join(".scn/config")).unwrap();
+        assert!(!text.contains("objects"), "{text}");
+        assert_eq!(ws.read_config().unwrap(), config);
+    }
+
+    #[test]
     fn layout_round_trips() {
         let dir = tempfile::tempdir().unwrap();
         let config = Config {
             server: "http://127.0.0.1:7070".into(),
             repo: "mono".into(),
+            objects: Some("http://127.0.0.1:7071".into()),
         };
         let ws = Workspace::init(dir.path(), &config).unwrap();
         assert!(matches!(
