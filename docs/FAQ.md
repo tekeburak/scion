@@ -21,7 +21,7 @@ it is not an Anthropic project and is not affiliated with Anthropic. These docum
 system "the reference design". Scion follows its shape: an authoritative server over a metadata
 database and an object store, changesets that record only what changed against the first
 parent, trees and history as derived data, sparse thin clients, a cache hierarchy in front of
-the server (planned) and a single `main`. It departs in two places: ids are BLAKE3 over Scion's
+the server (in progress) and a single `main`. It departs in two places: ids are BLAKE3 over Scion's
 own canonical encoding, never a protobuf encoding, and the server accepts no ref other than
 `main` and `release/*`. Its metadata database is Postgres where the reference design uses
 Spanner. The post credits Meta's Mononoke with pioneering many of the techniques it describes;
@@ -36,7 +36,7 @@ The same comparison, part by part:
 | Content ids | BLAKE3 over Scion's own canonical encoding, never a protobuf encoding ([identifiers](DATA_MODEL.md#identifiers)) | available, differs |
 | Trees and history as derived data | Trees, path history, blame and skip lists derived on the server ([derived data](ARCHITECTURE.md#derived-data)) | available |
 | Sparse thin clients | `scn clone --sparse`; the server answers history and blame | available |
-| Cache hierarchy in front of the server | Regional cache and per-node daemon, seeded from snapshot manifests ([snapshots](ARCHITECTURE.md#snapshots-and-seeding)); the server serves the manifests and `scn clone --objects` points a clone's object traffic at a separate address | in progress |
+| Cache hierarchy in front of the server | `scion-cache` (regional, memory and disk) and `scion-daemon` (per node, over a Unix socket), strictly daemon → cache → server; `scion-daemon seed` warms a node from a snapshot manifest ([snapshots](ARCHITECTURE.md#snapshots-and-seeding)) and `scn clone --objects` points a clone at a tier. Built from source, not yet in the release | in progress |
 | A single `main` | `main` plus `release/*`, and no other server ref ([branches](#why-are-there-no-branches)) | available, differs |
 
 ## Why are there no branches?
@@ -67,7 +67,7 @@ changing any id or any client.
 ## Can I use it today?
 
 To try it, yes; for real work, not yet. Scion is alpha: no release has been tagged, there is no
-hosted instance and the cache tiers are not built. What runs today, on the local compose stack
+hosted instance and the cache tiers are not in the release. What runs today, on the local compose stack
 or on your own server:
 
 - **The server and the CLI.** `scion-server` serves the object and control gRPC services over
@@ -93,6 +93,12 @@ or on your own server:
   whole init → clone → commit → land loop over plain HTTP, `scion-mcp`
   ([`docs/MCP.md`](MCP.md)) serves agents over MCP, and `scn --json` prints machine-readable
   output.
+- **Cache tiers, from source.** `scion-cache` serves the object plane in front of one server
+  from memory and, with `SCION_CACHE_DIR`, from a disk that survives restarts, asking the
+  server whether the caller may read on every request. `scion-daemon` serves a node's clones
+  over a Unix socket (`scn clone --objects unix:<path>`) through that cache only, and
+  `scion-daemon seed <repo> <rev>` warms it from a revision's manifest so the node's first
+  clone fetches nothing past the daemon. Neither binary is in the release archives yet.
 - **Git import.** `scion-ingest` imports a git history (next question), and
   `scripts/bench-real` measures Scion against git on a real repository (see
   [Is it faster than git?](#is-it-faster-than-git)).
@@ -114,8 +120,8 @@ or on your own server:
 A seeded, hermetic simulation and fuzz targets check the server; the fuzz corpus is replayed on
 every test run. What is missing is
 listed under [What are the known limits today?](#what-are-the-known-limits-today) and, step by
-step, in [`docs/ROADMAP.md`](ROADMAP.md) (the first tagged release and a hosted instance
-are in progress; the cache and daemon tiers come after them).
+step, in [`docs/ROADMAP.md`](ROADMAP.md) (the release and hosting tooling is in place
+but nothing is tagged or hosted yet; shipping the cache and daemon tiers is in progress).
 
 ## Can I bring an existing git repository?
 
@@ -198,7 +204,7 @@ the tables above, because those come from another machine type
 
 ## What are the known limits today?
 
-Beyond the missing cache tiers and released binaries, these are the gaps a first user hits:
+Beyond the absence of a tagged release (the cache tiers included), these are the gaps a first user hits:
 
 - **Incremental import is for mirror repositories.** A re-run of `scion-ingest import` refuses
   with "the upstream history was rewritten" whenever `main` points at a changeset that did not
