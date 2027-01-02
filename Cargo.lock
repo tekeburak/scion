@@ -3494,10 +3494,12 @@ dependencies = [
  "bytes",
  "clap",
  "futures-util",
+ "hex",
  "moka",
  "scion-client",
  "scion-proto",
  "scion-types",
+ "tempfile",
  "tokio",
  "tonic",
 ]

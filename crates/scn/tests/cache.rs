@@ -1,7 +1,7 @@
 //! `scn` through a `scion-cache` in front of the server: the same
 //! changesets as going direct, a warm cache fetches no object upstream but
-//! still asks the server who may read, and an unreachable server is
-//! `UNAVAILABLE` naming it.
+//! still asks the server who may read, a restarted cache serves from its
+//! disk, and an unreachable server is `UNAVAILABLE` naming it.
 
 use std::path::Path;
 use std::process::Command;
@@ -68,9 +68,13 @@ fn start_server(seen: &Seen) -> (String, oneshot::Sender<()>, std::thread::JoinH
 }
 
 async fn start_cache(upstream: &str) -> String {
+    start_cache_in(upstream, None).await
+}
+
+async fn start_cache_in(upstream: &str, dir: Option<&Path>) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = format!("http://{}", listener.local_addr().unwrap());
-    let cache = scion_cache::Cache::new(upstream).unwrap();
+    let cache = scion_cache::Cache::new(upstream, dir).unwrap();
     tokio::spawn(scion_cache::serve(listener, cache));
     addr
 }
@@ -260,4 +264,78 @@ async fn a_warm_cache_fetches_no_object_upstream() {
         .insert("authorization", stranger.parse().unwrap());
     let refused = client.get_objects(req).await.err().unwrap();
     assert_eq!(refused.code(), tonic::Code::PermissionDenied, "{refused}");
+}
+
+/// The object RPCs in `seen` other than the access checks.
+fn object_fetches(seen: &Seen) -> Vec<String> {
+    seen.lock()
+        .unwrap()
+        .iter()
+        .filter(|m| m.starts_with("/scion.v1.ObjectService/") && !m.ends_with("/HasBlobs"))
+        .cloned()
+        .collect()
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_restarted_cache_serves_from_disk_and_refetches_a_bad_file() {
+    let seen = Seen::default();
+    let (server, _stop, _thread) = start_server(&seen);
+    let dir = tempfile::tempdir().unwrap();
+    let disk = dir.path().join("cache");
+    scn(dir.path(), &["init", &server, "mono"]);
+    scn(dir.path(), &["clone", &server, "mono", "wc"]);
+    let wc = dir.path().join("wc");
+    for d in ["a", "a/b", "d"] {
+        std::fs::create_dir_all(wc.join(d)).unwrap();
+        for f in 0..3 {
+            std::fs::write(wc.join(format!("{d}/f{f}")), format!("{d} {f}\n")).unwrap();
+        }
+    }
+    scn(&wc, &["add", "."]);
+    scn(&wc, &["commit", "-m", "tree"]);
+    assert!(scn(&wc, &["land"]).starts_with("landed "));
+
+    let first = start_cache_in(&server, Some(&disk)).await;
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "cold", "--objects", &first],
+    );
+
+    // A new cache on the same directory starts with empty memory: every
+    // object comes from disk.
+    let restarted = start_cache_in(&server, Some(&disk)).await;
+    seen.lock().unwrap().clear();
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "warm", "--objects", &restarted],
+    );
+    let fetched = object_fetches(&seen);
+    assert!(
+        fetched.is_empty(),
+        "object fetches past the disk: {fetched:?}"
+    );
+    assert_eq!(
+        std::fs::read(dir.path().join("warm/a/b/f1")).unwrap(),
+        b"a/b 1\n"
+    );
+
+    // A file that is not what its name says is fetched again, not served,
+    // and replaced on disk.
+    let bad = disk
+        .join("blobs")
+        .join(scion_types::BlobId::hash(b"d 2\n").to_hex());
+    std::fs::write(&bad, b"d 9\n").unwrap();
+    let again = start_cache_in(&server, Some(&disk)).await;
+    seen.lock().unwrap().clear();
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "fixed", "--objects", &again],
+    );
+    let fetched = object_fetches(&seen);
+    assert_eq!(fetched.len(), 1, "{fetched:?}");
+    assert_eq!(
+        std::fs::read(dir.path().join("fixed/d/f2")).unwrap(),
+        b"d 2\n"
+    );
+    assert_eq!(std::fs::read(&bad).unwrap(), b"d 2\n");
 }
