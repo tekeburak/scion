@@ -153,7 +153,8 @@ is set in [Performance bar](ARCHITECTURE.md#performance-bar): clone at or below 
 time, sparse clone 0.1×, `status` 0.03×, warm path `log` 0.3×, warm `blame` 0.1×, commit +
 `land` 0.5×, 16 writers 0.1×, warm import 0.5×, cold import at or below git, and cold `log`
 and `blame` within 2×. On the 600-commit slice, sparse clone, cold `blame` and the 16 writers
-(total, p50 and p99) meet that bar today; the other rows do not yet. Import is the row
+(in total and at p99) meet that bar today; the writers' p50 per land (207 ms against 2,045 ms,
+0.101×) is just above it, and the other rows do not meet it yet. Import is the row
 furthest from it, because Scion writes every blob as its own object to a remote store,
 and every tree and history page to the metadata database over the network, while git writes
 local packfiles. The comparison favours git where it can: git runs
