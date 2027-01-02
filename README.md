@@ -76,9 +76,11 @@ directory; people sign in with GitHub (`scn login`) and services use tokens from
 operator. Landing goes through change requests and a serial
 land worker, and every request can be listed and traced to the changeset it landed;
 merges and reverts run on the server. A [web interface](#web-interface), an HTTP/JSON API and
-an MCP server serve people and agents. A release workflow builds static Linux binaries and a
-server image; the first tagged release, a hosted instance and the cache and daemon tiers follow
-(see [What's next](#whats-next)).
+an MCP server serve people and agents. Releases are installable: a tag publishes static Linux
+and macOS binaries that one script installs after checking their checksums, and a server image
+that runs behind one `https://` address on your own machine or on Google Cloud, from the
+[five-minute quickstart](#getting-started) on. The cache and daemon tiers follow (see
+[What's next](#whats-next)).
 
 What works today:
 
@@ -578,9 +580,6 @@ The work in flight and the work planned after it, in order:
   performance pass that already batches clone and commit, lands a commit in one round trip, answers a warm
   `log` or `blame` from memory, has `status` list only the directories whose entries changed
   and has the land worker prepare the next change request while the previous one lands.
-- **Releases and hosting** (in progress). The first tagged release, with its notes written
-  from the changes merged since the previous one; a hosted instance brought up with the Google
-  Cloud deployment script; and the docs that describe the deployment.
 - **Cache tiers** (planned). A regional cache and a per-node daemon in front of the server,
   seeded from snapshot manifests; today clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.

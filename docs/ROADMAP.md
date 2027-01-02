@@ -20,7 +20,7 @@ names no phase; this file is where the numbering lives.
 | 7 | IAM (GitHub device-flow login, service principals, repo + directory ACLs), fuzzing, hermetic simulation | done |
 | 10 | Performance: trees and history pages in Postgres, streaming object plane, one-round-trip land, memos; every benchmark row a multiple faster than git | in progress |
 | 11 | Web interface and agent API: server-rendered pages, GitHub login, HTTP/JSON API, MCP server, `scn --json` | done |
-| 9 | Release and hosting: versioned binaries, server image, production compose profile, a hosted instance, five-minute quickstart | in progress |
+| 9 | Release and hosting: versioned binaries, server image, production compose profile, a hosted instance, five-minute quickstart | done |
 | 4 | `scion-cache` and `scion-daemon` tiers, manifest-based seeding | planned |
 | 8 | Virtualized checkouts (FUSE / NFS) | planned |
 
