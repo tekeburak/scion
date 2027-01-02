@@ -3464,6 +3464,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "scion-cache"
+version = "0.0.1"
+dependencies = [
+ "clap",
+ "futures-util",
+ "scion-client",
+ "scion-proto",
+ "scion-types",
+ "tokio",
+ "tonic",
+]
+
+[[package]]
 name = "scion-client"
 version = "0.0.1"
 dependencies = [
@@ -3683,6 +3696,7 @@ dependencies = [
  "hex",
  "object_store",
  "reqwest",
+ "scion-cache",
  "scion-client",
  "scion-derived",
  "scion-proto",

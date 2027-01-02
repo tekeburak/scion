@@ -38,7 +38,7 @@ pub use index::{Index, IndexEntry};
 pub use remote::{
     AccessGrant, Bearer, BlameRun, ChangeRequestStatus, DiffEntry, Fetched, FileEntry, LoginPoll,
     LoginStart, Merged, RPC_DEADLINE, Rebased, Remote, RemoteChangeRequest, RemoteError, RemoteRef,
-    RequestStatus, Reverted, WhoAmI, save_token, token_path,
+    RequestStatus, Reverted, WhoAmI, endpoint, save_token, token_path,
 };
 pub use sparse::{SparseError, SparseProfile};
 pub use status::{FileStatus, StatusError, read_working_file, status};
