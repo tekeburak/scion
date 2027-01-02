@@ -11,15 +11,16 @@ use scion_proto::v1::login_service_client::LoginServiceClient;
 use scion_proto::v1::object_service_client::ObjectServiceClient;
 use scion_proto::v1::{
     BlameRequest, CommitAndLandRequest, CreateChangesetRequest, DiffRequest, FindLandingRequest,
-    FinishLoginRequest, GetBlobRequest, GetChangeRequestRequest, GetObjectsRequest, GetRefRequest,
-    GetTreeRequest, GrantRequest, HasBlobsRequest, InitRepoRequest, ListChangeRequestsRequest,
-    ListGrantsRequest, LogRequest, LogResponse, MergeBaseRequest, MergeRequest, MoveRefRequest,
-    PathLogRequest, PutBlobRequest, PutBlobsRequest, RebaseRequest, RevertRequest, RevokeRequest,
-    StartLoginRequest, SubmitChangeRequestRequest, WhoAmIRequest, object,
+    FinishLoginRequest, GetBlobRequest, GetChangeRequestRequest, GetManifestRequest,
+    GetObjectsRequest, GetRefRequest, GetTreeRequest, GrantRequest, HasBlobsRequest,
+    InitRepoRequest, ListChangeRequestsRequest, ListGrantsRequest, LogRequest, LogResponse,
+    MergeBaseRequest, MergeRequest, MoveRefRequest, PathLogRequest, PutBlobRequest,
+    PutBlobsRequest, RebaseRequest, RevertRequest, RevokeRequest, StartLoginRequest,
+    SubmitChangeRequestRequest, WhoAmIRequest, object,
 };
 use scion_types::{
-    BlobId, Changeset, ChangesetId, Decode, Encode, FileType, Identity, RepoPath, Timestamp, Tree,
-    TreeId,
+    BlobId, Changeset, ChangesetId, Decode, Encode, FileType, Identity, Manifest, RepoPath,
+    Timestamp, Tree, TreeId,
 };
 use tonic::metadata::{Ascii, MetadataValue};
 use tonic::service::Interceptor;
@@ -429,7 +430,17 @@ impl Remote {
     /// Connect to `server` with `token`, whatever `SCN_TOKEN` and the token
     /// files say.
     pub async fn with_token(server: &str, token: &str) -> Result<Self, RemoteError> {
-        Self::open(server, None, Some((token, "the caller"))).await
+        Self::with_token_planes(server, None, token).await
+    }
+
+    /// [`Remote::with_token`], with the object plane on its own channel to
+    /// `objects` when given.
+    pub async fn with_token_planes(
+        server: &str,
+        objects: Option<&str>,
+        token: &str,
+    ) -> Result<Self, RemoteError> {
+        Self::open(server, objects, Some((token, "the caller"))).await
     }
 
     /// Connect, sending `token` (and where it came from, for the error) if
@@ -552,6 +563,28 @@ impl Remote {
             .await?
             .into_inner()
             .data)
+    }
+
+    /// The manifest of `changeset` in `repo`: every tree and blob id its
+    /// root tree reaches.
+    pub async fn get_manifest(
+        &mut self,
+        repo: &str,
+        changeset: ChangesetId,
+    ) -> Result<Manifest, RemoteError> {
+        let bytes = self
+            .objects
+            .get_manifest(GetManifestRequest {
+                repo: repo.to_owned(),
+                changeset: changeset.as_bytes().to_vec(),
+            })
+            .await?
+            .into_inner()
+            .manifest;
+        match Manifest::decode(&bytes) {
+            Ok(m) if m.changeset == changeset => Ok(m),
+            _ => Err(RemoteError::Malformed("manifest")),
+        }
     }
 
     /// Fetch `trees`, `subtrees` with every tree beneath them, and `blobs`

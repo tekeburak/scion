@@ -3,7 +3,8 @@
 //! still asks the server who may read, a restarted cache serves from its
 //! disk, and an unreachable server is `UNAVAILABLE` naming it. A node's
 //! `scion-daemon` in front of the cache gives the same, and with the cache
-//! down it names the cache and sends nothing to the server.
+//! down it names the cache and sends nothing to the server. A daemon
+//! seeded from a manifest serves a clone with nothing fetched past it.
 
 use std::path::Path;
 use std::process::Command;
@@ -433,5 +434,89 @@ async fn clone_and_land_through_daemon_cache_and_server() {
     assert!(
         reached.is_empty(),
         "object requests reached the server: {reached:?}"
+    );
+}
+
+/// A cache whose every incoming request's gRPC method is pushed to `seen`.
+async fn start_recorded_cache(upstream: &str, seen: &Seen) -> String {
+    let seen = seen.clone();
+    let record = tower::ServiceBuilder::new().map_request(move |req: Request<Body>| {
+        seen.lock().unwrap().push(req.uri().path().to_owned());
+        req
+    });
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = format!("http://{}", listener.local_addr().unwrap());
+    let cache = scion_cache::Cache::new(upstream, None).unwrap();
+    tokio::spawn(
+        tonic::transport::Server::builder()
+            .layer(record)
+            .add_service(scion_cache::service(cache))
+            .serve_with_incoming(TcpIncoming::from(listener)),
+    );
+    addr
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_seeded_daemon_serves_a_clone_with_nothing_fetched_past_it() {
+    let (server, _stop, _thread) = start_server(&Seen::default());
+    let at_cache = Seen::default();
+    let cache = start_recorded_cache(&server, &at_cache).await;
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("daemon.sock");
+    tokio::spawn(scion_daemon::serve(
+        scion_daemon::bind(&socket).unwrap(),
+        scion_daemon::new(&cache).unwrap(),
+    ));
+    let objects = format!("unix:{}", socket.display());
+
+    // A 2,330-file slice: 47 directories of 50 files minus 20.
+    scn(dir.path(), &["init", &server, "mono"]);
+    scn(dir.path(), &["clone", &server, "mono", "wc"]);
+    let wc = dir.path().join("wc");
+    for i in 0..2330 {
+        let d = wc.join(format!("d{:02}", i / 50));
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join(format!("f{i}")), format!("file {i}\n")).unwrap();
+    }
+    scn(&wc, &["add", "."]);
+    scn(&wc, &["commit", "-m", "slice"]);
+    assert!(scn(&wc, &["land"]).starts_with("landed "));
+
+    // The ids the manifest lists, read straight from the server.
+    let mut direct = scion_client::Remote::with_token(&server, &token())
+        .await
+        .unwrap();
+    let main = direct.get_ref("mono", "main").await.unwrap().target;
+    let manifest = direct.get_manifest("mono", main).await.unwrap();
+    assert_eq!(manifest.blobs.len(), 2330);
+    let ids = manifest.trees.len() + manifest.blobs.len();
+
+    at_cache.lock().unwrap().clear();
+    let mut node = scion_client::Remote::with_token_planes(&server, Some(&objects), &token())
+        .await
+        .unwrap();
+    let (seeded, n) = scion_daemon::seed(&mut node, "mono", "main").await.unwrap();
+    assert_eq!((seeded, n), (main, ids));
+    // One manifest, then one fetch per batch of MAX_IDS ids.
+    let mut fetched = object_fetches(&at_cache);
+    fetched.sort();
+    let mut want = vec!["/scion.v1.ObjectService/GetManifest".to_owned()];
+    want.extend(std::iter::repeat_n(
+        "/scion.v1.ObjectService/GetObjects".to_owned(),
+        ids.div_ceil(scion_proto::MAX_IDS),
+    ));
+    assert_eq!(fetched, want);
+
+    // A clone on the seeded node fetches nothing past the daemon.
+    at_cache.lock().unwrap().clear();
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "node", "--objects", &objects],
+    );
+    let fetched = object_fetches(&at_cache);
+    assert!(fetched.is_empty(), "fetched past the daemon: {fetched:?}");
+    assert_eq!(
+        std::fs::read(dir.path().join("node/d46/f2329")).unwrap(),
+        b"file 2329\n"
     );
 }

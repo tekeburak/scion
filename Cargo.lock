@@ -3546,8 +3546,10 @@ name = "scion-daemon"
 version = "0.0.1"
 dependencies = [
  "clap",
+ "futures-util",
  "scion-cache",
  "scion-client",
+ "scion-proto",
  "scion-types",
  "tokio",
  "tokio-stream",
