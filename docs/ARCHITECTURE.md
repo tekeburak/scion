@@ -288,7 +288,9 @@ Testing happens post-merge and pre-deploy.
 
 ### Snapshots and seeding
 
-*Planned, with the cache tiers ([roadmap](ROADMAP.md)).* No manifest is written yet.
+`scion-server` builds a changeset's manifest on the first `GetManifest` for it and writes it
+once (put-if-absent, never overwritten); the daemons that seed from it are planned, with the cache
+tiers ([roadmap](ROADMAP.md)).
 
 A snapshot is a **manifest**, not an archive: the set of tree and blob ids reachable from a
 changeset's root tree (optionally per sparse profile), written to the object store. A new node's

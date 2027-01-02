@@ -7,7 +7,7 @@ use bytes::Bytes;
 use common::fixture;
 use scion_ingest::{GitRepo, MAIN_REF, import};
 use scion_store::{MemoryStore, MetadataStore, ObjectStore, StoreError};
-use scion_types::{BlobId, Changeset};
+use scion_types::{BlobId, Changeset, ChangesetId, Manifest};
 
 const REPO: &str = "mono";
 
@@ -31,6 +31,17 @@ impl ObjectStore for DiesOn<'_> {
     }
     async fn has_blobs(&self, ids: &[BlobId]) -> scion_store::Result<Vec<bool>> {
         self.inner.has_blobs(ids).await
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> scion_store::Result<()> {
+        self.inner.put_manifest(repo, manifest).await
+    }
+    async fn get_manifest(
+        &self,
+        repo: &str,
+        changeset: ChangesetId,
+    ) -> scion_store::Result<Option<Manifest>> {
+        self.inner.get_manifest(repo, changeset).await
     }
 }
 

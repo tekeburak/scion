@@ -168,7 +168,7 @@ impl ControlServer {
     }
 }
 
-fn changeset_id(bytes: &[u8], what: &str) -> Result<ChangesetId, Status> {
+pub(crate) fn changeset_id(bytes: &[u8], what: &str) -> Result<ChangesetId, Status> {
     ChangesetId::try_from_slice(bytes).map_err(|e| Status::invalid_argument(format!("{what}: {e}")))
 }
 
@@ -184,7 +184,7 @@ fn limit(n: u32) -> usize {
 /// that does not exist is `NOT_FOUND`; anything missing or corrupt below it
 /// is the server's data loss.
 #[allow(clippy::needless_pass_by_value)] // used as `map_err(derive_status)`
-fn derive_status(e: DeriveError) -> Status {
+pub(crate) fn derive_status(e: DeriveError) -> Status {
     match e {
         DeriveError::MissingChangeset(id) => Status::not_found(format!("changeset {id}")),
         DeriveError::Store(e) => store_status(e),

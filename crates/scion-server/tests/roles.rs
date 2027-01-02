@@ -17,10 +17,10 @@ use scion_proto::v1::control_service_client::ControlServiceClient;
 use scion_proto::v1::object_service_client::ObjectServiceClient;
 use scion_proto::v1::{
     BlameRequest, CommitAndLandRequest, CreateChangesetRequest, DiffRequest, FindLandingRequest,
-    GetBlobRequest, GetChangeRequestRequest, GetObjectsRequest, GetRefRequest, GetTreeRequest,
-    GrantRequest, HasBlobsRequest, InitRepoRequest, ListChangeRequestsRequest, ListGrantsRequest,
-    LogRequest, MergeBaseRequest, MergeRequest, MoveRefRequest, PathLogRequest, PutBlobRequest,
-    PutBlobsRequest, PutTreeRequest, RebaseRequest, RevertRequest, RevokeRequest,
+    GetBlobRequest, GetChangeRequestRequest, GetManifestRequest, GetObjectsRequest, GetRefRequest,
+    GetTreeRequest, GrantRequest, HasBlobsRequest, InitRepoRequest, ListChangeRequestsRequest,
+    ListGrantsRequest, LogRequest, MergeBaseRequest, MergeRequest, MoveRefRequest, PathLogRequest,
+    PutBlobRequest, PutBlobsRequest, PutTreeRequest, RebaseRequest, RevertRequest, RevokeRequest,
     SubmitChangeRequestRequest, WhoAmIRequest,
 };
 use scion_store::{MemoryStore, MetadataStore, Role, SERVER_GRANTS};
@@ -44,6 +44,7 @@ const RPCS: &[(&str, Need)] = &[
     ("GetObjects", Need::Repo(Role::Reader)),
     ("HasBlobs", Need::Repo(Role::Reader)),
     ("PutBlobs", Need::Repo(Role::Reader)),
+    ("GetManifest", Need::Repo(Role::Reader)),
     ("InitRepo", Need::ServerAdmin),
     ("GetRef", Need::Repo(Role::Reader)),
     ("CreateChangeset", Need::Repo(Role::Writer)),
@@ -124,6 +125,13 @@ async fn call(channel: &Channel, rpc: &str, bearer: Bearer, n: usize) -> Code {
                 repo: repo(),
                 data: b"x".to_vec(),
             }]))
+            .await
+            .map(drop),
+        "GetManifest" => objects
+            .get_manifest(GetManifestRequest {
+                repo: repo(),
+                changeset: id.clone(),
+            })
             .await
             .map(drop),
         "InitRepo" => control

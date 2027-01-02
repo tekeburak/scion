@@ -181,7 +181,7 @@ jobs:
 
   fuzz:
     # Five minutes per target, nightly and by hand, not per pull request:
-    # seven targets would hold every machine for ten minutes. The stable
+    # eight targets would hold every machine for ten minutes. The stable
     # `test` step above replays the checked-in corpus on every pull request.
     name: fuzz ${{ matrix.target }}
     if: github.event_name != 'pull_request'
@@ -190,7 +190,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [changeset, tree, history_page, blame_node, token, diff3, request]
+        target: [changeset, tree, manifest, history_page, blame_node, token, diff3, request]
     steps:
       - name: free disk
         run: |

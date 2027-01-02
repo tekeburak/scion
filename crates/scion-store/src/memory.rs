@@ -6,7 +6,7 @@ use std::time::SystemTime;
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use scion_types::{BlobId, Changeset, ChangesetId, Tree, TreeId};
+use scion_types::{BlobId, Changeset, ChangesetId, Manifest, Tree, TreeId};
 
 use crate::{
     ChangeRequest, ChangeRequestStatus, DerivedPointer, Grant, LandOutcome, MetadataStore,
@@ -33,6 +33,7 @@ struct Metadata {
 #[derive(Debug, Default)]
 struct Objects {
     blobs: HashMap<BlobId, Bytes>,
+    manifests: HashMap<(String, ChangesetId), Manifest>,
 }
 
 /// An in-memory [`MetadataStore`] + [`ObjectStore`].
@@ -519,6 +520,26 @@ impl ObjectStore for MemoryStore {
     async fn has_blobs(&self, ids: &[BlobId]) -> Result<Vec<bool>> {
         let o = self.objects.read().expect("poisoned");
         Ok(ids.iter().map(|id| o.blobs.contains_key(id)).collect())
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> Result<()> {
+        self.objects
+            .write()
+            .expect("poisoned")
+            .manifests
+            .entry((repo.to_owned(), manifest.changeset))
+            .or_insert_with(|| manifest.clone());
+        Ok(())
+    }
+
+    async fn get_manifest(&self, repo: &str, changeset: ChangesetId) -> Result<Option<Manifest>> {
+        Ok(self
+            .objects
+            .read()
+            .expect("poisoned")
+            .manifests
+            .get(&(repo.to_owned(), changeset))
+            .cloned())
     }
 }
 

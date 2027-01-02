@@ -22,7 +22,7 @@ use scion_store::{
     ChangeRequest, ChangeRequestStatus, DerivedPointer, Grant, LandOutcome, MetadataStore,
     ObjectStore, RefState, Result,
 };
-use scion_types::{BlobId, Changeset, ChangesetId, Tree, TreeId};
+use scion_types::{BlobId, Changeset, ChangesetId, Manifest, Tree, TreeId};
 use tokio::try_join;
 
 /// Most blob writes in flight at once when a batch is stored.
@@ -128,6 +128,14 @@ impl ObjectStore for Staged<'_> {
             *present |= writes.blobs.contains_key(id);
         }
         Ok(present)
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> Result<()> {
+        self.objects.put_manifest(repo, manifest).await
+    }
+
+    async fn get_manifest(&self, repo: &str, changeset: ChangesetId) -> Result<Option<Manifest>> {
+        self.objects.get_manifest(repo, changeset).await
     }
 }
 

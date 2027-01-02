@@ -31,7 +31,7 @@ use std::time::SystemTime;
 
 use async_trait::async_trait;
 use bytes::Bytes;
-use scion_types::{BlobId, Changeset, ChangesetId, Encode, Tree, TreeId};
+use scion_types::{BlobId, Changeset, ChangesetId, Encode, Manifest, Tree, TreeId};
 
 pub use memory::MemoryStore;
 pub use object::{ObjectStorage, ZSTD_LEVEL};
@@ -470,4 +470,11 @@ pub trait ObjectStore: Send + Sync {
 
     /// For each id, whether the blob is present. Same order as `ids`.
     async fn has_blobs(&self, ids: &[BlobId]) -> Result<Vec<bool>>;
+
+    /// Store `repo`'s snapshot manifest of `manifest.changeset` unless one is
+    /// already stored; an existing manifest is never overwritten.
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> Result<()>;
+
+    /// `repo`'s stored snapshot manifest of `changeset`, if one was written.
+    async fn get_manifest(&self, repo: &str, changeset: ChangesetId) -> Result<Option<Manifest>>;
 }

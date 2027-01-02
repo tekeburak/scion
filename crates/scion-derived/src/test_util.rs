@@ -12,8 +12,8 @@ use scion_store::{
     MetadataStore, ObjectStore, RefState,
 };
 use scion_types::{
-    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, RepoPath, Timestamp, Tree,
-    TreeEntry, TreeId,
+    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, Manifest, RepoPath, Timestamp,
+    Tree, TreeEntry, TreeId,
 };
 
 pub const REPO: &str = "t";
@@ -106,6 +106,17 @@ impl ObjectStore for Counting<'_> {
     }
     async fn has_blobs(&self, ids: &[BlobId]) -> scion_store::Result<Vec<bool>> {
         self.inner.has_blobs(ids).await
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> scion_store::Result<()> {
+        self.inner.put_manifest(repo, manifest).await
+    }
+    async fn get_manifest(
+        &self,
+        repo: &str,
+        changeset: ChangesetId,
+    ) -> scion_store::Result<Option<Manifest>> {
+        self.inner.get_manifest(repo, changeset).await
     }
 }
 

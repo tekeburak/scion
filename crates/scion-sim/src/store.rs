@@ -13,7 +13,7 @@ use scion_store::{
     ChangeRequest, ChangeRequestStatus, DerivedPointer, Grant, LandOutcome, MemoryStore,
     MetadataStore, ObjectStore, RefState, Result, StoreError,
 };
-use scion_types::{BlobId, Changeset, ChangesetId, Tree, TreeId};
+use scion_types::{BlobId, Changeset, ChangesetId, Manifest, Tree, TreeId};
 
 use crate::Rng;
 
@@ -344,5 +344,15 @@ impl ObjectStore for SimStore {
     async fn has_blobs(&self, ids: &[BlobId]) -> Result<Vec<bool>> {
         self.step().await;
         self.inner.has_blobs(ids).await
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> Result<()> {
+        self.step().await;
+        self.inner.put_manifest(repo, manifest).await
+    }
+
+    async fn get_manifest(&self, repo: &str, changeset: ChangesetId) -> Result<Option<Manifest>> {
+        self.step().await;
+        self.inner.get_manifest(repo, changeset).await
     }
 }
