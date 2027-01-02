@@ -8,6 +8,8 @@
 //! * [`Tree`]: a directory listing. Trees are *derived* from changesets by the
 //!   server, never stored inside a changeset. `TreeId = blake3(canonical(tree))`.
 //! * Blobs: raw file bytes. `BlobId = blake3(bytes)`.
+//! * [`Manifest`]: the tree and blob ids reachable from one changeset's root
+//!   tree, used to seed object caches. Keyed by its changeset, never hashed.
 //!
 //! The byte-level canonical encoding lives in [`canonical`] and is specified in
 //! `docs/DATA_MODEL.md`. It is deliberately *not* protobuf: hash stability must
