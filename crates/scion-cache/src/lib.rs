@@ -19,10 +19,18 @@
 //! request go upstream as one `GetObjects` per [`MAX_IDS`] ids. Writes are
 //! forwarded, never acknowledged here, and what they upload enters the
 //! cache. Evicting an entry deletes nothing upstream.
+//!
+//! With a directory, trees and blobs are also kept on disk within
+//! [`DISK_BYTES`] (see the `disk` module): a memory miss reads the disk
+//! before going upstream, and what comes from upstream is written there
+//! before the fetch ends, so a restarted cache still has it.
 
 #![forbid(unsafe_code)]
 
+mod disk;
+
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
@@ -50,9 +58,12 @@ const MAX_MESSAGE_BYTES: usize = scion_types::MAX_BLOB_BYTES + (1 << 20);
 /// Bytes of trees, blobs and manifests the memory tier holds.
 pub const MEMORY_BYTES: u64 = 1 << 30;
 
+/// Bytes of trees and blobs the disk tier holds.
+pub const DISK_BYTES: u64 = 64 << 30;
+
 /// What the memory tier holds an object under.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-enum Key {
+pub(crate) enum Key {
     Tree(Arc<str>, TreeId),
     Blob(BlobId),
     Manifest(Arc<str>, ChangesetId),
@@ -75,6 +86,7 @@ pub struct Cache {
     upstream: Arc<str>,
     client: ObjectServiceClient<Channel>,
     memory: moka::future::Cache<Key, Bytes>,
+    disk: Option<disk::Disk>,
     /// Ids being fetched upstream, each by exactly one fetch.
     pending: Arc<Mutex<HashMap<Key, Pending>>>,
 }
@@ -127,11 +139,16 @@ fn blob_object(id: BlobId, bytes: &Bytes) -> Object {
 }
 
 impl Cache {
-    /// A cache in front of `upstream` (e.g. `https://scion.example.com`).
-    /// The connection is made on the first request, so the cache may start
-    /// before its server.
-    pub fn new(upstream: &str) -> Result<Self, scion_client::RemoteError> {
+    /// A cache in front of `upstream` (e.g. `https://scion.example.com`),
+    /// keeping trees and blobs on disk in `dir` when given. The connection
+    /// is made on the first request, so the cache may start before its
+    /// server.
+    pub fn new(
+        upstream: &str,
+        dir: Option<&Path>,
+    ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         let channel = scion_client::endpoint(upstream)?.connect_lazy();
+        let disk = dir.map(|d| disk::Disk::open(d, DISK_BYTES)).transpose()?;
         Ok(Self {
             upstream: upstream.into(),
             client: ObjectServiceClient::new(channel)
@@ -141,8 +158,23 @@ impl Cache {
                 .max_capacity(MEMORY_BYTES)
                 .weigher(|_, v: &Bytes| u32::try_from(v.len()).unwrap_or(u32::MAX))
                 .build(),
+            disk,
             pending: Arc::default(),
         })
+    }
+
+    /// Put `items` (checked against their keys) into memory, and start
+    /// writing them to disk; the write is done when the returned task is.
+    async fn keep(&self, items: Vec<(Key, Bytes)>) -> Option<tokio::task::JoinHandle<()>> {
+        for (k, v) in &items {
+            self.memory.insert(k.clone(), v.clone()).await;
+        }
+        let disk = self.disk.clone()?;
+        Some(tokio::task::spawn_blocking(move || {
+            if let Err(e) = disk.write(&items) {
+                eprintln!("scion-cache: disk tier: {e}");
+            }
+        }))
     }
 
     /// `message` as an upstream request carrying the caller's token. The
@@ -210,6 +242,20 @@ impl Cache {
         for w in wants {
             found.push(self.memory.get(&key(w)).await);
         }
+        if let Some(disk) = &self.disk {
+            let misses: Vec<(usize, Key)> = (0..wants.len())
+                .filter(|&i| found[i].is_none())
+                .map(|i| (i, key(&wants[i])))
+                .collect();
+            let read =
+                futures_util::future::join_all(misses.iter().map(|(_, k)| disk.read(k))).await;
+            for ((i, k), got) in misses.into_iter().zip(read) {
+                if let Some(bytes) = got {
+                    self.memory.insert(k, bytes.clone()).await;
+                    found[i] = Some(bytes);
+                }
+            }
+        }
         let mut awaited = Vec::new();
         {
             let mut pending = self.pending.lock().unwrap();
@@ -259,8 +305,8 @@ impl Cache {
     }
 
     /// Fetch `batch` upstream with the caller's token, check each object
-    /// against its id, put everything received into memory and end the
-    /// batch's pending entries.
+    /// against its id, keep everything received in memory and on disk and
+    /// end the batch's pending entries.
     fn fetch(
         &self,
         meta: &MetadataMap,
@@ -284,8 +330,9 @@ impl Cache {
         async move {
             let got = cache.get_objects_upstream(req, &repo).await;
             if let Ok(got) = &got {
-                for (k, v) in got {
-                    cache.memory.insert(k.clone(), v.clone()).await;
+                let items = got.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+                if let Some(written) = cache.keep(items).await {
+                    let _ = written.await;
                 }
             }
             let mut pending = cache.pending.lock().unwrap();
@@ -368,21 +415,23 @@ impl Cache {
 }
 
 /// The caller's `PutBlobs` messages until its stream ends or fails (the
-/// failure goes to `failed`), each blob entering `memory` as it passes.
+/// failure goes to `failed`), each blob entering `cache` as it passes.
 fn uploads(
     incoming: Streaming<PutBlobsRequest>,
     failed: Arc<Mutex<Option<Status>>>,
-    memory: moka::future::Cache<Key, Bytes>,
+    cache: Cache,
 ) -> impl Stream<Item = PutBlobsRequest> + Send + 'static {
     incoming
         .scan((), move |(), m| {
             std::future::ready(m.map_err(|s| *failed.lock().unwrap() = Some(s)).ok())
         })
         .then(move |m| {
-            let memory = memory.clone();
+            let cache = cache.clone();
             async move {
                 let data = Bytes::copy_from_slice(&m.data);
-                memory.insert(Key::Blob(BlobId::hash(&data)), data).await;
+                cache
+                    .keep(vec![(Key::Blob(BlobId::hash(&data)), data)])
+                    .await;
                 m
             }
         })
@@ -534,8 +583,7 @@ impl ObjectService for Cache {
             .await
             .map_err(|s| self.status(s))?
             .into_inner();
-        self.memory
-            .insert(Key::Blob(BlobId::hash(&data)), data)
+        self.keep(vec![(Key::Blob(BlobId::hash(&data)), data)])
             .await;
         Ok(Response::new(resp))
     }
@@ -557,8 +605,7 @@ impl ObjectService for Cache {
         // Upstream accepted it, so it decoded; cache its canonical bytes.
         if let Some(tree) = tree {
             let key = Key::Tree(repo, tree.id());
-            self.memory
-                .insert(key, Bytes::from(tree.encode_to_vec()))
+            self.keep(vec![(key, Bytes::from(tree.encode_to_vec()))])
                 .await;
         }
         Ok(Response::new(resp))
@@ -574,7 +621,7 @@ impl ObjectService for Cache {
         // memory as it passes: it is whole and named by its own hash.
         let failed = Arc::new(Mutex::new(None));
         let (meta, _, incoming) = request.into_parts();
-        let blobs = uploads(incoming, failed.clone(), self.memory.clone());
+        let blobs = uploads(incoming, failed.clone(), self.clone());
         let req = Self::forward(&meta, blobs);
         let resp = self.client.clone().put_blobs(req).await;
         if let Some(s) = failed.lock().unwrap().take() {

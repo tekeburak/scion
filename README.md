@@ -584,10 +584,11 @@ The work in flight and the work planned after it, in order:
   `log` or `blame` from memory, has `status` list only the directories whose entries changed
   and has the land worker prepare the next change request while the previous one lands.
 - **Cache tiers** (in progress). A regional cache and a per-node daemon in front of the server,
-  seeded from snapshot manifests. The server builds and stores those manifests, and a clone can
-  already point its object traffic at a separate address; next is the regional cache, first
-  forwarding every object request to the server, then answering from memory and disk. Until it
-  ships, clients talk to the server directly.
+  seeded from snapshot manifests. The server builds and stores those manifests, a clone can
+  point its object traffic at a separate address, and the regional cache answers from memory
+  and from a disk that survives restarts, asking the server who may read on every request;
+  next are the per-node daemon and seeding from manifests. Until the tiers ship in the
+  release, clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.
 
 The detailed plan, with acceptance criteria per step, is [`docs/ROADMAP.md`](docs/ROADMAP.md).
