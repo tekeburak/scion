@@ -1,10 +1,12 @@
 //! [`ObjectStore`] over the `object_store` crate.
 //!
 //! One implementation serves S3/MinIO, GCS, Azure, the local filesystem and an
-//! in-memory backend. It holds blobs only, under `blobs/{id}`, zstd-compressed;
-//! trees and path-history pages live in the metadata store. Every read is
-//! verified against its id, so a corrupt or tampered object is reported
-//! rather than returned.
+//! in-memory backend. It holds blobs, under `blobs/{id}`, zstd-compressed, and
+//! snapshot manifests, under `snapshots/{repo}/{changeset}.manifest` in their
+//! canonical encoding (a list of ids, which does not compress); trees and
+//! path-history pages live in the metadata store. Every read is verified
+//! against its id, or decoded strictly, so a corrupt or tampered object is
+//! reported rather than returned.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -14,7 +16,7 @@ use bytes::Bytes;
 use futures::stream::{self, StreamExt, TryStreamExt};
 use object_store::path::Path;
 use object_store::{ObjectStore as Backend, ObjectStoreExt as _, PutMode, PutPayload};
-use scion_types::{BlobId, MAX_BLOB_BYTES};
+use scion_types::{BlobId, ChangesetId, Decode, Encode, MAX_BLOB_BYTES, Manifest};
 
 use crate::recent::Recent;
 use crate::{ObjectStore, Result, StoreError};
@@ -58,6 +60,23 @@ impl From<object_store::Error> for StoreError {
 
 fn blob_key(id: BlobId) -> Path {
     Path::from(format!("blobs/{id}"))
+}
+
+fn manifest_key(repo: &str, changeset: ChangesetId) -> Path {
+    Path::from(format!("snapshots/{repo}/{changeset}.manifest"))
+}
+
+/// `changeset`'s manifest from its stored bytes, decoded strictly.
+fn decode_manifest(changeset: ChangesetId, bytes: &[u8]) -> Result<Manifest> {
+    let manifest = Manifest::decode(bytes)
+        .map_err(|e| StoreError::Corrupt(format!("manifest of {changeset}: {e}")))?;
+    if manifest.changeset != changeset {
+        return Err(StoreError::Corrupt(format!(
+            "manifest of {changeset} names changeset {}",
+            manifest.changeset
+        )));
+    }
+    Ok(manifest)
 }
 
 thread_local! {
@@ -151,8 +170,7 @@ impl ObjectStorage {
     /// Store `data` under `key` unless it is already present, in one
     /// conditional request: an object is never overwritten, and an existing
     /// one costs no extra round trip to find out.
-    async fn put_if_absent(&self, key: Path, data: &[u8]) -> Result<()> {
-        let payload = PutPayload::from(compress(data)?);
+    async fn put_if_absent(&self, key: Path, payload: PutPayload) -> Result<()> {
         match self
             .backend
             .put_opts(&key, payload, PutMode::Create.into())
@@ -169,7 +187,8 @@ impl ObjectStore for ObjectStorage {
     async fn put_blob(&self, bytes: Bytes) -> Result<BlobId> {
         let id = BlobId::hash(&bytes);
         if self.present.get(&id).await.is_none() {
-            self.put_if_absent(blob_key(id), &bytes).await?;
+            self.put_if_absent(blob_key(id), compress(&bytes)?.into())
+                .await?;
         }
         self.remember_blob(id, &bytes);
         Ok(id)
@@ -211,6 +230,20 @@ impl ObjectStore for ObjectStorage {
             .try_collect()
             .await
     }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> Result<()> {
+        let key = manifest_key(repo, manifest.changeset);
+        self.put_if_absent(key, manifest.encode_to_vec().into())
+            .await
+    }
+
+    async fn get_manifest(&self, repo: &str, changeset: ChangesetId) -> Result<Option<Manifest>> {
+        match self.backend.get(&manifest_key(repo, changeset)).await {
+            Ok(res) => decode_manifest(changeset, &res.bytes().await?).map(Some),
+            Err(object_store::Error::NotFound { .. }) => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -225,6 +258,30 @@ mod tests {
         let path = dir.keep();
         ObjectStorage::local(path).unwrap()
     });
+
+    #[tokio::test]
+    async fn corrupt_manifest_is_detected() {
+        let store = ObjectStorage::in_memory();
+        let cs = ChangesetId::from_bytes([7; 32]);
+        let other = Manifest {
+            changeset: ChangesetId::from_bytes([8; 32]),
+            trees: [].into(),
+            blobs: [].into(),
+        };
+        let mut truncated = other.encode_to_vec();
+        truncated.pop();
+        for bytes in [truncated, other.encode_to_vec()] {
+            store
+                .backend
+                .put(&manifest_key("r", cs), PutPayload::from(bytes))
+                .await
+                .unwrap();
+            assert!(matches!(
+                store.get_manifest("r", cs).await,
+                Err(StoreError::Corrupt(_))
+            ));
+        }
+    }
 
     #[tokio::test]
     async fn corrupt_blob_is_detected() {

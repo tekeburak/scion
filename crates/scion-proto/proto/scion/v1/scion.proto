@@ -26,6 +26,7 @@ service ObjectService {
   rpc GetObjects(GetObjectsRequest) returns (stream Object);
   rpc HasBlobs(HasBlobsRequest) returns (HasBlobsResponse);
   rpc PutBlobs(stream PutBlobsRequest) returns (PutBlobsResponse);
+  rpc GetManifest(GetManifestRequest) returns (GetManifestResponse);
 }
 
 message GetTreeRequest {
@@ -111,6 +112,18 @@ message PutBlobsRequest {
 }
 
 message PutBlobsResponse {}
+
+// The snapshot manifest of a changeset: every tree and blob id reachable
+// from its root tree. NOT_FOUND if the changeset is not in the repository.
+message GetManifestRequest {
+  string repo = 1;
+  bytes changeset = 2;
+}
+
+message GetManifestResponse {
+  // Canonical encoding (`SCMF`).
+  bytes manifest = 1;
+}
 
 // ---------------------------------------------------------------------------
 // Control plane: served only by scion-server. Every request names its

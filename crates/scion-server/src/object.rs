@@ -1,6 +1,7 @@
 //! `ObjectService` over an [`ObjectStore`]. Requests come from clients, so ids
 //! and tree bytes are validated here; the store verifies what it reads back.
-//! Every request needs `reader` in the repository it names; a blob over
+//! Every request needs `reader` in the repository it names; a changeset's
+//! snapshot manifest is built on its first request and stored once. A blob over
 //! [`MAX_BLOB_BYTES`] is refused with `RESOURCE_EXHAUSTED`.
 
 use std::collections::HashSet;
@@ -9,13 +10,14 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use futures_util::{Stream, StreamExt, TryStreamExt, stream};
+use scion_derived::Deriver;
 use scion_proto::MAX_IDS;
 use scion_proto::trace::{span, timed};
 use scion_proto::v1::object_service_server::ObjectService;
 use scion_proto::v1::{
-    GetBlobRequest, GetBlobResponse, GetObjectsRequest, GetTreeRequest, GetTreeResponse,
-    HasBlobsRequest, HasBlobsResponse, Object, PutBlobRequest, PutBlobResponse, PutBlobsRequest,
-    PutBlobsResponse, PutTreeRequest, PutTreeResponse, object,
+    GetBlobRequest, GetBlobResponse, GetManifestRequest, GetManifestResponse, GetObjectsRequest,
+    GetTreeRequest, GetTreeResponse, HasBlobsRequest, HasBlobsResponse, Object, PutBlobRequest,
+    PutBlobResponse, PutBlobsRequest, PutBlobsResponse, PutTreeRequest, PutTreeResponse, object,
 };
 use scion_store::{MetadataStore, ObjectStore, Role};
 use scion_types::{
@@ -24,6 +26,7 @@ use scion_types::{
 use tonic::{Request, Response, Status, Streaming};
 
 use crate::auth::authorize;
+use crate::control::{changeset_id, derive_status};
 use crate::store_status;
 
 /// Serves trees and blobs by id from an object store.
@@ -122,6 +125,41 @@ fn subtrees(meta: Arc<dyn MetadataStore>, repo: String, roots: Vec<TreeId>) -> O
 
 #[tonic::async_trait]
 impl ObjectService for ObjectServer {
+    async fn get_manifest(
+        &self,
+        request: Request<GetManifestRequest>,
+    ) -> Result<Response<GetManifestResponse>, Status> {
+        let _rpc = span("GetManifest");
+        let req = request.get_ref();
+        timed(
+            "auth",
+            authorize(&*self.meta, &request, &req.repo, Role::Reader),
+        )
+        .await?;
+        let changeset = changeset_id(&req.changeset, "changeset")?;
+        let stored = self
+            .objects
+            .get_manifest(&req.repo, changeset)
+            .await
+            .map_err(store_status)?;
+        let manifest = if let Some(manifest) = stored {
+            manifest
+        } else {
+            let ctx = Deriver::new(&req.repo, &*self.meta, &*self.objects);
+            let manifest = scion_core::manifest(&ctx, changeset)
+                .await
+                .map_err(derive_status)?;
+            self.objects
+                .put_manifest(&req.repo, &manifest)
+                .await
+                .map_err(store_status)?;
+            manifest
+        };
+        Ok(Response::new(GetManifestResponse {
+            manifest: manifest.encode_to_vec(),
+        }))
+    }
+
     async fn get_tree(
         &self,
         request: Request<GetTreeRequest>,

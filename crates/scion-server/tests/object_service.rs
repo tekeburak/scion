@@ -317,3 +317,76 @@ async fn put_blobs_then_has_blobs() {
         err.message()
     );
 }
+
+#[tokio::test]
+async fn a_manifest_is_built_once_and_read_back() {
+    use futures_util::TryStreamExt;
+    use scion_derived::test_util::{changeset, tracked};
+    use scion_proto::v1::GetManifestRequest;
+    use scion_store::MetadataStore;
+    use scion_types::{Manifest, RepoPath};
+
+    let meta = Arc::new(MemoryStore::with_repo(REPO));
+    let objects = Arc::new(ObjectStorage::in_memory());
+    let changes = BTreeMap::from([
+        (RepoPath::new("src/lib.rs").unwrap(), tracked(b"lib")),
+        (RepoPath::new("README").unwrap(), tracked(b"readme")),
+    ]);
+    let cs = meta
+        .put_changeset(&changeset(vec![], changes, "c0"))
+        .await
+        .unwrap();
+    let channel = common::serve(meta, objects.clone()).await;
+    let mut client = common::objects(channel.clone());
+    let request = |changeset: &[u8]| GetManifestRequest {
+        repo: REPO.into(),
+        changeset: changeset.to_vec(),
+    };
+
+    let mut replies = Vec::new();
+    for _ in 0..2 {
+        let bytes = client
+            .get_manifest(request(cs.as_bytes()))
+            .await
+            .unwrap()
+            .into_inner()
+            .manifest;
+        replies.push(Manifest::decode(&bytes).unwrap());
+    }
+    assert_eq!(replies[0], replies[1]);
+    let manifest = &replies[0];
+    assert_eq!(manifest.changeset, cs);
+    assert_eq!(
+        manifest.blobs,
+        [BlobId::hash(b"lib"), BlobId::hash(b"readme")].into()
+    );
+    assert_eq!(manifest.trees.len(), 2, "the root and src");
+
+    let written: Vec<_> = objects
+        .backend()
+        .list(Some(&"snapshots".into()))
+        .try_collect()
+        .await
+        .unwrap();
+    assert_eq!(written.len(), 1, "{written:?}");
+    assert_eq!(
+        written[0].location.as_ref(),
+        format!("snapshots/{REPO}/{cs}.manifest")
+    );
+
+    let unknown = client.get_manifest(request(&[9; 32])).await.unwrap_err();
+    assert_eq!(unknown.code(), Code::NotFound);
+
+    let soon = std::time::SystemTime::now() + std::time::Duration::from_secs(3600);
+    let stranger = common::key().issue("sp:stranger", soon).unwrap();
+    let mut stranger =
+        scion_proto::v1::object_service_client::ObjectServiceClient::with_interceptor(
+            channel,
+            common::Bearer::of(&stranger),
+        );
+    let denied = stranger
+        .get_manifest(request(cs.as_bytes()))
+        .await
+        .unwrap_err();
+    assert_eq!(denied.code(), Code::PermissionDenied);
+}

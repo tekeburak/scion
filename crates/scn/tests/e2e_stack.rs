@@ -7,6 +7,8 @@
 //! The repository is created with `scn init` and seeded through a working
 //! copy, with no git repository involved; two clones then land alternately
 //! with `scn update` between, and a `release/1` fix is merged and landed.
+//! The snapshot manifest of `main` is read twice and written to S3 once,
+//! and a principal without a grant is refused it.
 //! Last, the admin grants a second principal a directory with `scn access`,
 //! that principal lands under it, and a revoke makes its next land fail.
 //! A second test opens every page of the web interface on a repository
@@ -24,8 +26,10 @@ use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use object_store::aws::AmazonS3Builder;
+use scion_proto::v1::GetManifestRequest;
+use scion_proto::v1::object_service_client::ObjectServiceClient;
 use scion_store::{ObjectStorage, PostgresStore};
-use scion_types::ChangesetId;
+use scion_types::{BlobId, ChangesetId, Decode, Manifest};
 use tokio::net::TcpListener;
 
 /// The key the test server signs tokens with.
@@ -67,16 +71,7 @@ async fn serve() -> (String, String) {
     scion_store::MetadataStore::put_grant(&meta, scion_store::SERVER_GRANTS, &admin)
         .await
         .unwrap();
-    let s3 = AmazonS3Builder::new()
-        .with_endpoint(env_or("SCION_TEST_S3_ENDPOINT", "http://localhost:9000"))
-        .with_bucket_name(env_or("SCION_TEST_S3_BUCKET", "scion-objects"))
-        .with_access_key_id(env_or("SCION_TEST_S3_ACCESS_KEY", "scion"))
-        .with_secret_access_key(env_or("SCION_TEST_S3_SECRET_KEY", "scionscion"))
-        .with_region("us-east-1")
-        .with_allow_http(true)
-        .build()
-        .expect("valid S3 configuration");
-    let (meta, objects) = (Arc::new(meta), Arc::new(ObjectStorage::new(Arc::new(s3))));
+    let (meta, objects) = (Arc::new(meta), Arc::new(ObjectStorage::new(Arc::new(s3()))));
 
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -91,6 +86,59 @@ async fn serve() -> (String, String) {
         None,
     ));
     (format!("http://{addr}"), format!("http://{web_addr}"))
+}
+
+/// The compose stack's bucket.
+fn s3() -> object_store::aws::AmazonS3 {
+    AmazonS3Builder::new()
+        .with_endpoint(env_or("SCION_TEST_S3_ENDPOINT", "http://localhost:9000"))
+        .with_bucket_name(env_or("SCION_TEST_S3_BUCKET", "scion-objects"))
+        .with_access_key_id(env_or("SCION_TEST_S3_ACCESS_KEY", "scion"))
+        .with_secret_access_key(env_or("SCION_TEST_S3_SECRET_KEY", "scionscion"))
+        .with_region("us-east-1")
+        .with_allow_http(true)
+        .build()
+        .expect("valid S3 configuration")
+}
+
+/// `GetManifest` of `changeset` as `principal`.
+async fn get_manifest(
+    server: &str,
+    repo: &str,
+    changeset: ChangesetId,
+    principal: &str,
+) -> Result<Vec<u8>, tonic::Status> {
+    let mut client = ObjectServiceClient::connect(server.to_owned())
+        .await
+        .unwrap();
+    let mut request = tonic::Request::new(GetManifestRequest {
+        repo: repo.to_owned(),
+        changeset: changeset.as_bytes().to_vec(),
+    });
+    let bearer = format!("Bearer {}", token_of(principal)).parse().unwrap();
+    request.metadata_mut().insert("authorization", bearer);
+    Ok(client.get_manifest(request).await?.into_inner().manifest)
+}
+
+/// `main`'s manifest, `head`, read twice: built and written to S3 on the
+/// first request only, and the same both times; refused without a grant.
+async fn read_a_manifest(server: &str, repo: &str, head: ChangesetId) {
+    let first = get_manifest(server, repo, head, "sp:test").await.unwrap();
+    let second = get_manifest(server, repo, head, "sp:test").await.unwrap();
+    assert_eq!(first, second);
+    let manifest = Manifest::decode(&first).unwrap();
+    assert_eq!(manifest.changeset, head);
+    assert!(manifest.blobs.contains(&BlobId::hash(b"pub fn api() {}\n")));
+    let prefix = object_store::path::Path::from(format!("snapshots/{repo}"));
+    let written = object_store::ObjectStore::list_with_delimiter(&s3(), Some(&prefix))
+        .await
+        .unwrap()
+        .objects;
+    assert_eq!(written.len(), 1, "{written:?}");
+    let denied = get_manifest(server, repo, head, "sp:e2e-stranger")
+        .await
+        .unwrap_err();
+    assert_eq!(denied.code(), tonic::Code::PermissionDenied);
 }
 
 /// Run `scn args` in `dir`; panics unless it succeeds. Returns stdout.
@@ -222,6 +270,7 @@ async fn init_clone_commit_land_on_postgres_and_s3() {
         b"pub fn api() {}\n"
     );
     assert!(b.join("srv/web/index.html").is_file());
+    read_a_manifest(&server, &repo, head).await;
 
     two_clones_land_at_once(&a, &b);
     merge_a_release_fix(&server, &repo, &a, &b).await;

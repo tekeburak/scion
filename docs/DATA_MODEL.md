@@ -187,7 +187,7 @@ not a patch.
 | Other derived objects (blame nodes) | object store, pointer in `derived` | `blobs/{id}` |
 | Refs | metadata DB (`refs`) | `(repo, name)` |
 | Grants | metadata DB (`grants`) | `(repo, principal, path_prefix)` → role |
-| Snapshot manifests (planned) | object store | `snapshots/{repo}/{changeset}.manifest` |
+| Snapshot manifests | object store | `snapshots/{repo}/{changeset}.manifest` |
 
 Everything in the object store and in the `trees` and `pages` tables is immutable, addressed
 by hash and append-only: a row is inserted once (`ON CONFLICT DO NOTHING`) and never updated

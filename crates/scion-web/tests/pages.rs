@@ -18,8 +18,8 @@ use scion_store::{
     MetadataStore, ObjectStore, RefState, Role,
 };
 use scion_types::{
-    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, RepoPath, Timestamp, Tree,
-    TreeId,
+    BlobId, Changeset, ChangesetId, FileChange, FileType, Identity, Manifest, RepoPath, Timestamp,
+    Tree, TreeId,
 };
 use scion_web::{Acted, Action, Task};
 use tokio::net::TcpListener;
@@ -291,6 +291,17 @@ impl ObjectStore for Counting {
     }
     async fn has_blobs(&self, ids: &[BlobId]) -> scion_store::Result<Vec<bool>> {
         self.inner.has_blobs(ids).await
+    }
+
+    async fn put_manifest(&self, repo: &str, manifest: &Manifest) -> scion_store::Result<()> {
+        self.inner.put_manifest(repo, manifest).await
+    }
+    async fn get_manifest(
+        &self,
+        repo: &str,
+        changeset: ChangesetId,
+    ) -> scion_store::Result<Option<Manifest>> {
+        self.inner.get_manifest(repo, changeset).await
     }
 }
 

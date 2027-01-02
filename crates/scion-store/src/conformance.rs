@@ -7,12 +7,12 @@
 //! scion_store::conformance_tests!(my_store_conformance, || MyStore::new());
 //! ```
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bytes::Bytes;
 use scion_types::{
-    BlobId, Changeset, ChangesetId, Encode, FileChange, FileType, Identity, PathComponent,
-    RepoPath, Timestamp, Tree, TreeEntry,
+    BlobId, Changeset, ChangesetId, Encode, FileChange, FileType, Identity, Manifest,
+    PathComponent, RepoPath, Timestamp, Tree, TreeEntry, TreeId,
 };
 
 use crate::{
@@ -798,6 +798,20 @@ pub async fn objects<S: ObjectStore>(s: &S) {
         s.has_blobs(&[id, missing, id]).await.unwrap(),
         [true, false, true]
     );
+
+    // Manifests are written once per (repository, changeset) and never
+    // overwritten; another repository's manifest is invisible.
+    let cs = ChangesetId::from_bytes([7; 32]);
+    let manifest = |blob: BlobId| Manifest {
+        changeset: cs,
+        trees: BTreeSet::from([TreeId::from_bytes([1; 32])]),
+        blobs: BTreeSet::from([blob]),
+    };
+    assert_eq!(s.get_manifest(REPO, cs).await.unwrap(), None);
+    s.put_manifest(REPO, &manifest(id)).await.unwrap();
+    s.put_manifest(REPO, &manifest(missing)).await.unwrap();
+    assert_eq!(s.get_manifest(REPO, cs).await.unwrap(), Some(manifest(id)));
+    assert_eq!(s.get_manifest("other", cs).await.unwrap(), None);
 }
 
 /// Trees and path-history pages are content-addressed, idempotent, read in

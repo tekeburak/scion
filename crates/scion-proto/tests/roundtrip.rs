@@ -3,9 +3,9 @@
 use scion_proto::v1::object_service_client::ObjectServiceClient;
 use scion_proto::v1::object_service_server::{ObjectService, ObjectServiceServer};
 use scion_proto::v1::{
-    GetBlobRequest, GetBlobResponse, GetObjectsRequest, GetTreeRequest, GetTreeResponse,
-    HasBlobsRequest, HasBlobsResponse, Object, PutBlobRequest, PutBlobResponse, PutBlobsRequest,
-    PutBlobsResponse, PutTreeRequest, PutTreeResponse,
+    GetBlobRequest, GetBlobResponse, GetManifestRequest, GetManifestResponse, GetObjectsRequest,
+    GetTreeRequest, GetTreeResponse, HasBlobsRequest, HasBlobsResponse, Object, PutBlobRequest,
+    PutBlobResponse, PutBlobsRequest, PutBlobsResponse, PutTreeRequest, PutTreeResponse,
 };
 use tokio::net::TcpListener;
 use tokio_stream::wrappers::TcpListenerStream;
@@ -56,6 +56,13 @@ impl ObjectService for Echo {
         _: Request<GetObjectsRequest>,
     ) -> Result<Response<Self::GetObjectsStream>, Status> {
         Ok(Response::new(tokio_stream::empty()))
+    }
+
+    async fn get_manifest(
+        &self,
+        _: Request<GetManifestRequest>,
+    ) -> Result<Response<GetManifestResponse>, Status> {
+        Err(Status::unimplemented("read-only"))
     }
 
     async fn has_blobs(

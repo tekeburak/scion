@@ -3,8 +3,9 @@
 //! never fails on it, and panics only when a property breaks, so the same
 //! functions replay the checked-in corpus under a stable `cargo test`.
 //!
-//! - [`changeset`], [`tree`]: canonical decoding is strict, so whatever
-//!   decodes re-encodes to the same bytes and one value has one id.
+//! - [`changeset`], [`tree`], [`manifest`]: canonical decoding is strict, so
+//!   whatever decodes re-encodes to the same bytes and one value has one id
+//!   (a manifest is read back from the object store).
 //! - [`history_page`], [`blame_node`]: derived objects read back from the
 //!   object store decode or are refused, and a decoded blame node survives
 //!   its own round trip.
@@ -28,7 +29,7 @@ use scion_proto::v1::{
 };
 use scion_server::TokenKey;
 use scion_store::{Grant, MetadataStore, Role, SERVER_GRANTS};
-use scion_types::{Changeset, Decode, Encode, Tree};
+use scion_types::{Changeset, Decode, Encode, Manifest, Tree};
 use tonic::{Code, Status};
 
 use crate::store::SimStore;
@@ -42,6 +43,7 @@ pub type Check = fn(&[u8]);
 pub const TARGETS: &[(&str, Check)] = &[
     ("changeset", changeset),
     ("tree", tree),
+    ("manifest", manifest),
     ("history_page", history_page),
     ("blame_node", blame_node),
     ("token", token),
@@ -69,6 +71,17 @@ pub fn tree(data: &[u8]) {
             tree.encode_to_vec(),
             data,
             "{tree:?} re-encodes differently"
+        );
+    }
+}
+
+/// A snapshot manifest's canonical bytes.
+pub fn manifest(data: &[u8]) {
+    if let Ok(manifest) = Manifest::decode(data) {
+        assert_eq!(
+            manifest.encode_to_vec(),
+            data,
+            "{manifest:?} re-encodes differently"
         );
     }
 }
