@@ -23,6 +23,7 @@ bytes.workspace = true
 object_store = { version = "0.14.2", features = ["aws"] }
 reqwest = { version = "0.13", default-features = false }
 scion-cache.workspace = true
+scion-daemon.workspace = true
 scion-derived = { workspace = true, features = ["test-util"] }
 scion-proto.workspace = true
 scion-server.workspace = true

@@ -55,7 +55,7 @@ plane (teal): trees and blobs by id, developer machines → `scion-cache`, CI / 
 |---|---|---|---|
 | `scn` | `crates/scn` | available | CLI. Talks to `scion-server` for the control plane and to the nearest object tier for trees/blobs. |
 | `scion-client` | `crates/scion-client` | available | Library behind `scn`: `.scn/` layout, index, sparse profiles, object resolution chain. |
-| `scion-daemon` | `crates/scion-daemon` | planned | Per-node object cache over a Unix socket; seeds from a snapshot manifest; owns the working-copy watcher for fast `status`. |
+| `scion-daemon` | `crates/scion-daemon` | in progress | Per-node object cache over a Unix socket (`scn clone --objects unix:<path>`), memory tier only, whose one upstream is a `scion-cache`; seeding from a snapshot manifest and the working-copy watcher for fast `status` are planned. |
 | `scion-cache` | `crates/scion-cache` | in progress | Regional cache tier: serves `ObjectService` in front of one `scion-server` (strict tiering), with a byte-bounded memory tier and, with `SCION_CACHE_DIR`, a byte-budgeted disk tier of content-addressed files that survives restarts, both behind a per-request access check by the server. |
 | `scion-server` | `crates/scion-server` | available | Authoritative. Control-plane RPCs, object origin, derived-data computation, the serial land worker. |
 | `scion-store` | `crates/scion-store` | available | `MetadataStore` and `ObjectStore` traits; memory, Postgres, S3 implementations. |
@@ -508,10 +508,10 @@ the dependency stays in that crate so no other crate builds it.
 variables: `scion-server` serves the gRPC services on `:7420` and, with `--web <addr>`, the web
 interface and `/api/v1` from the same process, and also carries the operator commands
 (`token`, `grant`, `revoke`, `backfill`) that work on the stores directly. `scn`, `scion-ingest` and
-`scion-mcp` are the clients and tools; `scion-cache` and `scion-daemon` will be one binary each
-(*planned*). A `v*` tag builds every binary as a static musl executable for `x86_64` and
-`aarch64` Linux (`scn` also for macOS), packs one archive per target with `SHA256SUMS`, and
-opens a draft release; `scripts/install.sh` installs the archive for the machine after checking
+`scion-mcp` are the clients and tools; `scion-cache` and `scion-daemon` are one binary each.
+A `v*` tag builds `scn`, `scion-server`, `scion-ingest` and `scion-mcp` (not yet the cache tiers)
+as static musl executables for `x86_64` and `aarch64` Linux (`scn` also for macOS), packs one
+archive per target with `SHA256SUMS`, and opens a draft release; `scripts/install.sh` installs the archive for the machine after checking
 it against that file. Nothing else publishes a release.
 
 **What the image holds.** `ghcr.io/<owner>/scion-server:<version>` is the release archive's
