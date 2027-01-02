@@ -656,7 +656,7 @@ mod tests {
             let root = dir.path();
             let ws = Workspace::init(
                 root,
-                &Config { server: "http://localhost".into(), repo: "r".into() },
+                &Config { server: "http://localhost".into(), repo: "r".into(), objects: None },
             )
             .unwrap();
             let mut index = Index::default();

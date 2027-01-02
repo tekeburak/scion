@@ -102,6 +102,10 @@ enum Command {
         /// the whole repository.
         #[arg(long = "sparse", value_name = "PATH")]
         sparse: Vec<String>,
+        /// Fetch and upload objects through this address (a cache tier)
+        /// instead of the server, now and in every later command here.
+        #[arg(long, value_name = "ADDR")]
+        objects: Option<String>,
     },
     /// List files that differ from the checked-out head.
     Status,
@@ -551,7 +555,7 @@ impl Session {
         let ws = Workspace::find(&std::env::current_dir()?)?;
         let config = ws.read_config()?;
         let state = ws.read_state()?;
-        let remote = Remote::connect(&config.server).await?;
+        let remote = Remote::connect_planes(&config.server, config.objects.as_deref()).await?;
         Ok(Self {
             ws,
             config,
@@ -913,13 +917,14 @@ async fn clone(
     repo: &str,
     dest: Option<PathBuf>,
     sparse: &[String],
+    objects: Option<&str>,
 ) -> Result<()> {
     let dest = dest.unwrap_or_else(|| PathBuf::from(repo));
     let paths = sparse
         .iter()
         .map(|p| RepoPath::new(p.trim_end_matches('/')).map_err(|e| format!("--sparse {p}: {e}")))
         .collect::<Result<_, _>>()?;
-    let remote = Remote::connect(server).await?;
+    let remote = Remote::connect_planes(server, objects).await?;
     let ws = scion_client::clone(remote, server, repo, &dest, SparseProfile::new(paths)).await?;
     let head = ws.read_state()?.current_head;
     let files = ws.read_index()?.entries.len();
@@ -1603,7 +1608,8 @@ async fn run(cli: Cli) -> Result<()> {
             repo,
             dest,
             sparse,
-        } => clone(out, &server, &repo, dest, &sparse).await?,
+            objects,
+        } => clone(out, &server, &repo, dest, &sparse, objects.as_deref()).await?,
         Command::Status => print_status(out)?,
         Command::Log {
             path,

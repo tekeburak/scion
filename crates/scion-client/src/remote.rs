@@ -1,5 +1,7 @@
-//! The connection to the server. In the MVP both planes go to `scion-server`
-//! directly; the object plane moves to the nearest cache tier in Phase 4.
+//! The connection to the server. The control plane always goes to
+//! `scion-server`; the object plane goes to the address a working copy was
+//! cloned with (a cache tier), or to the server too. Both carry the server's
+//! token: a tier forwards it and decides nothing.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -346,6 +348,21 @@ fn causes(e: &dyn std::error::Error) -> String {
     out
 }
 
+/// A connected channel to `addr`, over TLS for `https://`.
+async fn connect_channel(addr: &str) -> Result<Channel, RemoteError> {
+    let connect = |e| RemoteError::Connect(addr.to_owned(), e);
+    let mut endpoint = Endpoint::from_shared(addr.to_owned()).map_err(connect)?;
+    if addr.starts_with("https://") {
+        endpoint = endpoint.tls_config(tls_config()?).map_err(connect)?;
+    }
+    endpoint
+        .timeout(RPC_DEADLINE)
+        .connect_timeout(RPC_DEADLINE)
+        .connect()
+        .await
+        .map_err(connect)
+}
+
 /// Adds `authorization: Bearer <token>` to every request, when there is a
 /// token.
 #[derive(Debug, Clone)]
@@ -366,27 +383,39 @@ pub struct Remote {
     pub control: ControlServiceClient<InterceptedService<Channel, Bearer>>,
     pub objects: ObjectServiceClient<InterceptedService<Channel, Bearer>>,
     pub login: LoginServiceClient<Channel>,
+    /// The object plane's own address, if not the server's.
+    object_address: Option<String>,
 }
 
 impl Remote {
     /// Connect to `server` (e.g. `http://127.0.0.1:7420`). Every request
     /// carries the server's token (see [`token_path`]) if there is one.
     pub async fn connect(server: &str) -> Result<Self, RemoteError> {
+        Self::connect_planes(server, None).await
+    }
+
+    /// [`Remote::connect`], with the object plane on its own channel to
+    /// `objects` when given. Object requests carry `server`'s token.
+    pub async fn connect_planes(server: &str, objects: Option<&str>) -> Result<Self, RemoteError> {
         match token_for(server)? {
-            None => Self::open(server, None).await,
-            Some((token, from)) => Self::open(server, Some((&token, &from))).await,
+            None => Self::open(server, objects, None).await,
+            Some((token, from)) => Self::open(server, objects, Some((&token, &from))).await,
         }
     }
 
     /// Connect to `server` with `token`, whatever `SCN_TOKEN` and the token
     /// files say.
     pub async fn with_token(server: &str, token: &str) -> Result<Self, RemoteError> {
-        Self::open(server, Some((token, "the caller"))).await
+        Self::open(server, None, Some((token, "the caller"))).await
     }
 
     /// Connect, sending `token` (and where it came from, for the error) if
     /// given.
-    async fn open(server: &str, token: Option<(&str, &str)>) -> Result<Self, RemoteError> {
+    async fn open(
+        server: &str,
+        objects: Option<&str>,
+        token: Option<(&str, &str)>,
+    ) -> Result<Self, RemoteError> {
         let bearer = match token {
             None => None,
             Some((token, from)) => Some(
@@ -395,29 +424,28 @@ impl Remote {
                     .map_err(|_| RemoteError::BadToken(server.to_owned(), from.to_owned()))?,
             ),
         };
-        let mut endpoint = Endpoint::from_shared(server.to_owned())
-            .map_err(|e| RemoteError::Connect(server.to_owned(), e))?;
-        if server.starts_with("https://") {
-            endpoint = endpoint
-                .tls_config(tls_config()?)
-                .map_err(|e| RemoteError::Connect(server.to_owned(), e))?;
-        }
-        let channel = endpoint
-            .timeout(RPC_DEADLINE)
-            .connect_timeout(RPC_DEADLINE)
-            .connect()
-            .await
-            .map_err(|e| RemoteError::Connect(server.to_owned(), e))?;
+        let channel = connect_channel(server).await?;
+        let object_channel = match objects {
+            Some(addr) => connect_channel(addr).await?,
+            None => channel.clone(),
+        };
         let bearer = Bearer(bearer);
         Ok(Self {
             control: ControlServiceClient::with_interceptor(channel.clone(), bearer.clone())
                 .max_decoding_message_size(MAX_MESSAGE_BYTES)
                 .max_encoding_message_size(MAX_MESSAGE_BYTES),
-            objects: ObjectServiceClient::with_interceptor(channel.clone(), bearer)
+            objects: ObjectServiceClient::with_interceptor(object_channel, bearer)
                 .max_decoding_message_size(MAX_MESSAGE_BYTES)
                 .max_encoding_message_size(MAX_MESSAGE_BYTES),
             login: LoginServiceClient::new(channel),
+            object_address: objects.map(str::to_owned),
         })
+    }
+
+    /// Where object requests go, if not to the server.
+    #[must_use]
+    pub fn object_address(&self) -> Option<&str> {
+        self.object_address.as_deref()
     }
 
     /// Start a GitHub device-flow login on the server.
