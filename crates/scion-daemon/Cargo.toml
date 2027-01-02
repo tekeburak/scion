@@ -9,8 +9,10 @@ rust-version.workspace = true
 
 [dependencies]
 clap = { version = "4.6", features = ["derive", "env"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 scion-cache.workspace = true
 scion-client.workspace = true
+scion-proto.workspace = true
 scion-types.workspace = true
 tokio = { workspace = true, features = ["net"] }
 tokio-stream.workspace = true

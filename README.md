@@ -588,7 +588,8 @@ The work in flight and the work planned after it, in order:
   point its object traffic at a separate address, and the regional cache answers from memory
   and from a disk that survives restarts, asking the server who may read on every request,
   and a per-node daemon serves a machine's clones over a Unix socket through that cache;
-  next are seeding a node from a manifest and a daemon-backed `status`. Until the tiers ship
+  `scion-daemon seed <repo> <rev>` warms a node from a revision's manifest so its first clone
+  fetches nothing past the daemon. Next is a daemon-backed `status`. Until the tiers ship
   in the release, clients talk to the server directly.
 - **Virtualized checkouts** (planned). Working copies served over FUSE / NFS.
 
