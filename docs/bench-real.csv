@@ -1,186 +1,94 @@
 # repository: https://github.com/rust-lang/rust.git library/, first-parent commits since 2026-01-01 up to 91e9c2688eb23af9a5b77f056156e756550c7c99 (600 commits, 2330 files at the tip)
-# machine: Linux 6.18.44-fc-v153 x86_64; Intel(R) Xeon(R) Processor @ 2.10GHz; 4 cpus; 15 GiB
-# tools: git version 2.43.0; scion 52d0dbc; 3 runs; 2026-10-24T05:02:50Z
-# impl-a: 7d445a0744e30f4dcb36a794b0ce42648157e1b9 over CockroachDB v24.3.5 + the same S3
-# impl-b: 00e92ab9c2a9985f39a64636b4b6c5c4bb583916 in memory
+# machine: Linux 6.18.44-fc-v5796 x86_64; Intel(R) Xeon(R) Processor; 4 cpus; 15 GiB
+# tools: git version 2.43.0; scion 52ad0c8; 3 runs; 2027-01-02T10:23:35Z
 workload,tool,run,ms,result
-import cold,git,1,1386,ok
-import cold,scion,1,11592,ok
-import warm,git,1,1334,ok
-import warm,scion,1,2448,ok
-clone,git,1,1586,ok
-clone,scion,1,567,ok
-sparse clone,git,1,513,ok
-sparse clone,scion,1,34,ok
-status,git,1,161,ok
-status,scion,1,7,ok
-log cold,git,1,23,ok
-log cold,scion,1,79,ok
-log warm,git,1,22,ok
-log warm,scion,1,15,ok
-blame cold,git,1,50,ok
-blame cold,scion,1,54,ok
-blame warm,git,1,55,ok
-blame warm,scion,1,8,ok
-log warm client cold,git,1,36,ok
-log warm client cold,scion,1,18,ok
-blame warm client cold,git,1,50,ok
-blame warm client cold,scion,1,9,ok
-import cold,impl-a,1,162721,ok
-import warm,impl-a,1,196170,ok
-clone,impl-a,1,1187,ok
-sparse clone,impl-a,1,169,ok
-status,impl-a,1,10,ok
-log cold,impl-a,1,1967,ok
-log warm,impl-a,1,1264,ok
-blame cold,impl-a,1,1379,ok
-blame warm,impl-a,1,25,ok
-log warm client cold,impl-a,1,1242,ok
-blame warm client cold,impl-a,1,24,ok
-land,impl-a,1,178,ok
-land 16 writers,impl-a,1,5622,ok
-land 16 writers p50,impl-a,1,3669,ok
-land 16 writers p99,impl-a,1,5612,ok
-import cold,impl-b,1,,unsupported
-import warm,impl-b,1,,unsupported
-clone,impl-b,1,249,ok
-sparse clone,impl-b,1,36,ok
-status,impl-b,1,,unsupported
-log cold,impl-b,1,,unsupported
-log warm,impl-b,1,,unsupported
-blame cold,impl-b,1,,unsupported
-blame warm,impl-b,1,,unsupported
-log warm client cold,impl-b,1,,unsupported
-blame warm client cold,impl-b,1,,unsupported
-land,impl-b,1,8,ok
-land 16 writers,impl-b,1,,unsupported
-land 16 writers p50,impl-b,1,,unsupported
-land 16 writers p99,impl-b,1,,unsupported
-land,git,1,42,ok
-land,scion,1,53,ok
-land 16 writers,git,1,3842,ok
-land 16 writers p50,git,1,2804,ok
-land 16 writers p99,git,1,3822,ok
-land 16 writers,scion,1,342,ok
-land 16 writers p50,scion,1,237,ok
-land 16 writers p99,scion,1,329,ok
-import cold,git,2,1609,ok
-import cold,scion,2,11841,ok
-import warm,git,2,1365,ok
-import warm,scion,2,2776,ok
-clone,git,2,1681,ok
-clone,scion,2,648,ok
-sparse clone,git,2,538,ok
-sparse clone,scion,2,28,ok
-status,git,2,182,ok
-status,scion,2,7,ok
-log cold,git,2,22,ok
-log cold,scion,2,110,ok
-log warm,git,2,28,ok
-log warm,scion,2,16,ok
-blame cold,git,2,48,ok
-blame cold,scion,2,62,ok
-blame warm,git,2,57,ok
-blame warm,scion,2,8,ok
-log warm client cold,git,2,23,ok
-log warm client cold,scion,2,21,ok
-blame warm client cold,git,2,98,ok
-blame warm client cold,scion,2,12,ok
-import cold,impl-a,2,201447,ok
-import warm,impl-a,2,193892,ok
-clone,impl-a,2,1361,ok
-sparse clone,impl-a,2,151,ok
-status,impl-a,2,10,ok
-log cold,impl-a,2,1594,ok
-log warm,impl-a,2,1009,ok
-blame cold,impl-a,2,1078,ok
-blame warm,impl-a,2,22,ok
-log warm client cold,impl-a,2,996,ok
-blame warm client cold,impl-a,2,24,ok
-land,impl-a,2,166,ok
-land 16 writers,impl-a,2,3812,ok
-land 16 writers p50,impl-a,2,2519,ok
-land 16 writers p99,impl-a,2,3797,ok
-import cold,impl-b,2,,unsupported
-import warm,impl-b,2,,unsupported
-clone,impl-b,2,229,ok
-sparse clone,impl-b,2,36,ok
-status,impl-b,2,,unsupported
-log cold,impl-b,2,,unsupported
-log warm,impl-b,2,,unsupported
-blame cold,impl-b,2,,unsupported
-blame warm,impl-b,2,,unsupported
-log warm client cold,impl-b,2,,unsupported
-blame warm client cold,impl-b,2,,unsupported
-land,impl-b,2,7,ok
-land 16 writers,impl-b,2,,unsupported
-land 16 writers p50,impl-b,2,,unsupported
-land 16 writers p99,impl-b,2,,unsupported
-land,git,2,43,ok
-land,scion,2,49,ok
-land 16 writers,git,2,3022,ok
-land 16 writers p50,git,2,2045,ok
-land 16 writers p99,git,2,3014,ok
-land 16 writers,scion,2,292,ok
-land 16 writers p50,scion,2,207,ok
-land 16 writers p99,scion,2,274,ok
-import cold,git,3,1376,ok
-import cold,scion,3,11629,ok
-import warm,git,3,1376,ok
-import warm,scion,3,2580,ok
-clone,git,3,1617,ok
-clone,scion,3,582,ok
-sparse clone,git,3,507,ok
-sparse clone,scion,3,28,ok
-status,git,3,88,ok
-status,scion,3,6,ok
-log cold,git,3,22,ok
-log cold,scion,3,79,ok
-log warm,git,3,20,ok
-log warm,scion,3,16,ok
-blame cold,git,3,49,ok
-blame cold,scion,3,56,ok
-blame warm,git,3,62,ok
-blame warm,scion,3,7,ok
-log warm client cold,git,3,22,ok
-log warm client cold,scion,3,17,ok
-blame warm client cold,git,3,61,ok
-blame warm client cold,scion,3,9,ok
-import cold,impl-a,3,180789,ok
-import warm,impl-a,3,202715,ok
-clone,impl-a,3,1151,ok
-sparse clone,impl-a,3,167,ok
-status,impl-a,3,12,ok
-log cold,impl-a,3,1899,ok
-log warm,impl-a,3,1263,ok
-blame cold,impl-a,3,1253,ok
-blame warm,impl-a,3,23,ok
-log warm client cold,impl-a,3,1344,ok
-blame warm client cold,impl-a,3,26,ok
-land,impl-a,3,180,ok
-land 16 writers,impl-a,3,4943,ok
-land 16 writers p50,impl-a,3,3193,ok
-land 16 writers p99,impl-a,3,4922,ok
-import cold,impl-b,3,,unsupported
-import warm,impl-b,3,,unsupported
-clone,impl-b,3,308,ok
-sparse clone,impl-b,3,36,ok
-status,impl-b,3,,unsupported
-log cold,impl-b,3,,unsupported
-log warm,impl-b,3,,unsupported
-blame cold,impl-b,3,,unsupported
-blame warm,impl-b,3,,unsupported
-log warm client cold,impl-b,3,,unsupported
-blame warm client cold,impl-b,3,,unsupported
-land,impl-b,3,7,ok
-land 16 writers,impl-b,3,,unsupported
-land 16 writers p50,impl-b,3,,unsupported
-land 16 writers p99,impl-b,3,,unsupported
-land,git,3,44,ok
-land,scion,3,52,ok
-land 16 writers,git,3,2654,ok
-land 16 writers p50,git,3,1694,ok
-land 16 writers p99,git,3,2590,ok
-land 16 writers,scion,3,295,ok
-land 16 writers p50,scion,3,205,ok
-land 16 writers p99,scion,3,285,ok
+import cold,git,1,935,ok
+import cold,scion,1,3472,ok
+import warm,git,1,934,ok
+import warm,scion,1,1686,ok
+clone,git,1,1103,ok
+clone,scion,1,316,ok
+sparse clone,git,1,367,ok
+sparse clone,scion,1,13,ok
+status,git,1,131,ok
+status,scion,1,4,ok
+log cold,git,1,16,ok
+log cold,scion,1,49,ok
+log warm,git,1,16,ok
+log warm,scion,1,11,ok
+blame cold,git,1,35,ok
+blame cold,scion,1,45,ok
+blame warm,git,1,37,ok
+blame warm,scion,1,6,ok
+log warm client cold,git,1,16,ok
+log warm client cold,scion,1,11,ok
+blame warm client cold,git,1,36,ok
+blame warm client cold,scion,1,6,ok
+land,git,1,27,ok
+land,scion,1,27,ok
+land 16 writers,git,1,2281,ok
+land 16 writers p50,git,1,1643,ok
+land 16 writers p99,git,1,2264,ok
+land 16 writers,scion,1,175,ok
+land 16 writers p50,scion,1,122,ok
+land 16 writers p99,scion,1,167,ok
+import cold,git,2,935,ok
+import cold,scion,2,3709,ok
+import warm,git,2,936,ok
+import warm,scion,2,1708,ok
+clone,git,2,1099,ok
+clone,scion,2,318,ok
+sparse clone,git,2,363,ok
+sparse clone,scion,2,14,ok
+status,git,2,131,ok
+status,scion,2,5,ok
+log cold,git,2,16,ok
+log cold,scion,2,51,ok
+log warm,git,2,16,ok
+log warm,scion,2,11,ok
+blame cold,git,2,35,ok
+blame cold,scion,2,46,ok
+blame warm,git,2,37,ok
+blame warm,scion,2,5,ok
+log warm client cold,git,2,16,ok
+log warm client cold,scion,2,12,ok
+blame warm client cold,git,2,35,ok
+blame warm client cold,scion,2,5,ok
+land,git,2,26,ok
+land,scion,2,30,ok
+land 16 writers,git,2,2160,ok
+land 16 writers p50,git,2,1542,ok
+land 16 writers p99,git,2,2152,ok
+land 16 writers,scion,2,170,ok
+land 16 writers p50,scion,2,121,ok
+land 16 writers p99,scion,2,161,ok
+import cold,git,3,927,ok
+import cold,scion,3,3906,ok
+import warm,git,3,934,ok
+import warm,scion,3,1685,ok
+clone,git,3,1089,ok
+clone,scion,3,331,ok
+sparse clone,git,3,362,ok
+sparse clone,scion,3,15,ok
+status,git,3,57,ok
+status,scion,3,4,ok
+log cold,git,3,17,ok
+log cold,scion,3,50,ok
+log warm,git,3,16,ok
+log warm,scion,3,11,ok
+blame cold,git,3,35,ok
+blame cold,scion,3,51,ok
+blame warm,git,3,37,ok
+blame warm,scion,3,5,ok
+log warm client cold,git,3,16,ok
+log warm client cold,scion,3,12,ok
+blame warm client cold,git,3,37,ok
+blame warm client cold,scion,3,6,ok
+land,git,3,74,ok
+land,scion,3,27,ok
+land 16 writers,git,3,2111,ok
+land 16 writers p50,git,3,1486,ok
+land 16 writers p99,git,3,2095,ok
+land 16 writers,scion,3,176,ok
+land 16 writers p50,scion,3,123,ok
+land 16 writers p99,scion,3,168,ok

@@ -33,10 +33,13 @@ const REPO: &str = "trips";
 const COMMITS: usize = 600;
 /// Commits per measured window.
 const WINDOW: usize = 100;
-/// Object-store requests one single-file commit costs: one presence check
-/// and one upload for its blob. Its trees and path-history page go to the
-/// metadata store; checking the blob again on create is free.
-const MAX_OBJECT_REQUESTS: usize = 2;
+/// Object-store requests one single-file commit costs: one upload for its
+/// blob, with no presence check in an import whose first blobs the store
+/// does not hold. Its trees and path-history page go to the metadata store;
+/// checking the blob again on create is free.
+const MAX_OBJECT_REQUESTS: usize = 1;
+/// Blobs an import checks before it decides whether to check the rest.
+const PROBE: usize = 16;
 /// Metadata-store calls one commit may cost, the batch's shared calls
 /// (changesets, derived pointers, checkpoints) included: the reads that find
 /// its derived values absent, its changeset, the parent's values and the skip
@@ -73,12 +76,13 @@ fn generate(dir: &Path) {
 }
 
 /// Counts every request that reaches the object-store backend, and the
-/// uploads among them.
+/// uploads and presence checks among them.
 #[derive(Debug)]
 struct CountingBackend {
     inner: InMemory,
     requests: Arc<AtomicUsize>,
     puts: Arc<AtomicUsize>,
+    heads: Arc<AtomicUsize>,
 }
 
 impl std::fmt::Display for CountingBackend {
@@ -113,6 +117,9 @@ impl Backend for CountingBackend {
         options: GetOptions,
     ) -> object_store::Result<GetResult> {
         self.requests.fetch_add(1, Ordering::Relaxed);
+        if options.head {
+            self.heads.fetch_add(1, Ordering::Relaxed);
+        }
         self.inner.get_opts(location, options).await
     }
     async fn get_ranges(
@@ -388,6 +395,7 @@ async fn round_trips_per_commit_do_not_grow_with_history() {
         inner: InMemory::new(),
         requests: requests.clone(),
         puts: puts.clone(),
+        heads: Arc::default(),
     }));
     let meta = CountingMeta {
         inner: MemoryStore::new(),
@@ -435,4 +443,48 @@ async fn round_trips_per_commit_do_not_grow_with_history() {
     // Every commit's content is new ("version {i}"): one upload each, and
     // not one for a tree or a page.
     assert_eq!(puts.load(Ordering::Relaxed) - puts_before, COMMITS);
+}
+
+#[tokio::test]
+async fn a_cold_import_uploads_unchecked_and_a_warm_one_uploads_nothing() {
+    let tmp = tempfile::tempdir().unwrap();
+    generate(tmp.path());
+    let git = GitRepo::open(tmp.path()).unwrap();
+    let puts = Arc::new(AtomicUsize::new(0));
+    let heads = Arc::new(AtomicUsize::new(0));
+    let backend: Arc<dyn Backend> = Arc::new(CountingBackend {
+        inner: InMemory::new(),
+        requests: Arc::default(),
+        puts: puts.clone(),
+        heads: heads.clone(),
+    });
+    let meta = MemoryStore::new();
+    let count = || (puts.load(Ordering::Relaxed), heads.load(Ordering::Relaxed));
+
+    // Cold: the store holds none of the first commit's blobs, so the import
+    // checks only those it probes and uploads every blob once, unchecked.
+    let cold = ObjectStorage::new(backend.clone());
+    common::init(&meta, &cold, REPO).await;
+    let before = count();
+    import(&git, "main", REPO, &meta, &cold).await.unwrap();
+    let (p, h) = count();
+    assert_eq!(p - before.0, COMMITS, "one upload per blob");
+    assert!(h - before.1 <= PROBE, "{} presence checks", h - before.1);
+
+    // Warm: a second repository over the same bucket, from a process that
+    // has not seen it (an empty memo). The probe finds the blobs, so each is
+    // checked once and none is uploaded again.
+    let warm = ObjectStorage::new(backend);
+    common::init(&meta, &warm, "trips-warm").await;
+    let before = count();
+    import(&git, "main", "trips-warm", &meta, &warm)
+        .await
+        .unwrap();
+    let (p, h) = count();
+    assert_eq!(p - before.0, 0, "no blob uploaded again");
+    assert!(
+        h - before.1 <= COMMITS + PROBE,
+        "{} presence checks",
+        h - before.1
+    );
 }
