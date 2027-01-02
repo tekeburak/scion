@@ -557,10 +557,10 @@ The object plane gets its two missing tiers, `scion-cache` (regional, memory and
 
 - **4.1 Manifest encoding and writer.** `scion-types` gains `Manifest { changeset, trees,
   blobs }` encoded with `canonical.rs` primitives (a new type, so `FORMAT_VERSION` and the
-  existing golden fixtures do not change; one new fixture is added), and `scion-core` a
-  function that walks a changeset's root tree and returns it. *Accepted when* the new golden
-  fixture passes and a test shows a changeset's manifest lists exactly the ids a full clone of
-  it fetches.
+  golden fixtures do not change; its bytes are pinned by a test beside the encoder), and
+  `scion-core` a function that walks a changeset's root tree one depth per read and returns it.
+  *Accepted when* the pinned-bytes test passes and a test shows a changeset's manifest lists
+  exactly the ids a full clone of it fetches, each once.
 - **4.2 `GetManifest`.** `ObjectService.GetManifest(repo, changeset)` needs `reader`, returns the
   manifest, and writes it to the object store on first request (put-if-absent, never
   overwritten). *Accepted when* an e2e test reads a manifest twice with one object written, and a
