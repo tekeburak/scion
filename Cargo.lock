@@ -3510,6 +3510,7 @@ version = "0.0.1"
 dependencies = [
  "bytes",
  "futures-util",
+ "hyper-util",
  "proptest",
  "scion-derived",
  "scion-diff3",
@@ -3523,6 +3524,7 @@ dependencies = [
  "tokio",
  "toml",
  "tonic",
+ "tower",
 ]
 
 [[package]]
@@ -3537,6 +3539,19 @@ dependencies = [
  "scion-store",
  "scion-types",
  "tokio",
+]
+
+[[package]]
+name = "scion-daemon"
+version = "0.0.1"
+dependencies = [
+ "clap",
+ "scion-cache",
+ "scion-client",
+ "scion-types",
+ "tokio",
+ "tokio-stream",
+ "tonic",
 ]
 
 [[package]]
@@ -3726,6 +3741,7 @@ dependencies = [
  "reqwest",
  "scion-cache",
  "scion-client",
+ "scion-daemon",
  "scion-derived",
  "scion-proto",
  "scion-server",

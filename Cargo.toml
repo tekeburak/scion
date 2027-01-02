@@ -15,6 +15,7 @@ members = [
     "crates/scion-web",
     "crates/scion-mcp",
     "crates/scion-cache",
+    "crates/scion-daemon",
 ]
 
 [workspace.package]
@@ -36,6 +37,7 @@ scion-server = { path = "crates/scion-server", version = "0.0.1" }
 scion-client = { path = "crates/scion-client", version = "0.0.1" }
 scion-web = { path = "crates/scion-web", version = "0.0.1" }
 scion-cache = { path = "crates/scion-cache", version = "0.0.1" }
+scion-daemon = { path = "crates/scion-daemon", version = "0.0.1" }
 
 # Diff / merge
 diffy = "0.5.2"

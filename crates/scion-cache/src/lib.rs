@@ -632,16 +632,20 @@ impl ObjectService for Cache {
     }
 }
 
+/// `cache` as a gRPC service, taking and sending messages as large as the
+/// server's.
+pub fn service(cache: Cache) -> ObjectServiceServer<Cache> {
+    ObjectServiceServer::new(cache)
+        .max_decoding_message_size(MAX_MESSAGE_BYTES)
+        .max_encoding_message_size(MAX_MESSAGE_BYTES)
+}
+
 /// Serve the cache's `ObjectService` on `listener` until the transport
 /// fails. Requests are capped at the client's deadline.
 pub async fn serve(listener: TcpListener, cache: Cache) -> Result<(), tonic::transport::Error> {
     tonic::transport::Server::builder()
         .timeout(scion_client::RPC_DEADLINE)
-        .add_service(
-            ObjectServiceServer::new(cache)
-                .max_decoding_message_size(MAX_MESSAGE_BYTES)
-                .max_encoding_message_size(MAX_MESSAGE_BYTES),
-        )
+        .add_service(service(cache))
         .serve_with_incoming(TcpIncoming::from(listener).with_nodelay(Some(true)))
         .await
 }

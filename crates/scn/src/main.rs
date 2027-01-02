@@ -102,8 +102,9 @@ enum Command {
         /// the whole repository.
         #[arg(long = "sparse", value_name = "PATH")]
         sparse: Vec<String>,
-        /// Fetch and upload objects through this address (a cache tier)
-        /// instead of the server, now and in every later command here.
+        /// Fetch and upload objects through this address (a cache tier, or
+        /// `unix:<path>` for a node's daemon) instead of the server, now and
+        /// in every later command here.
         #[arg(long, value_name = "ADDR")]
         objects: Option<String>,
     },

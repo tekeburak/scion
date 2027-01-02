@@ -360,8 +360,26 @@ pub fn endpoint(addr: &str) -> Result<Endpoint, RemoteError> {
     Ok(endpoint.timeout(RPC_DEADLINE).connect_timeout(RPC_DEADLINE))
 }
 
-/// A connected channel to `addr`, over TLS for `https://`.
+/// A connected channel to `addr`, over TLS for `https://` and over a Unix
+/// socket for `unix:<path>` (a node's `scion-daemon`).
 async fn connect_channel(addr: &str) -> Result<Channel, RemoteError> {
+    if let Some(path) = addr.strip_prefix("unix:") {
+        let path = std::path::PathBuf::from(path);
+        let connect = tower::service_fn(move |_| {
+            let path = path.clone();
+            async move {
+                let stream = tokio::net::UnixStream::connect(path).await?;
+                Ok::<_, std::io::Error>(hyper_util::rt::TokioIo::new(stream))
+            }
+        });
+        // The URI only names the authority of each request.
+        return Endpoint::from_static("http://localhost")
+            .timeout(RPC_DEADLINE)
+            .connect_timeout(RPC_DEADLINE)
+            .connect_with_connector(connect)
+            .await
+            .map_err(|e| RemoteError::Connect(addr.to_owned(), e));
+    }
     endpoint(addr)?
         .connect()
         .await

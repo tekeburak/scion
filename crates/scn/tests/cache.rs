@@ -1,7 +1,9 @@
 //! `scn` through a `scion-cache` in front of the server: the same
 //! changesets as going direct, a warm cache fetches no object upstream but
 //! still asks the server who may read, a restarted cache serves from its
-//! disk, and an unreachable server is `UNAVAILABLE` naming it.
+//! disk, and an unreachable server is `UNAVAILABLE` naming it. A node's
+//! `scion-daemon` in front of the cache gives the same, and with the cache
+//! down it names the cache and sends nothing to the server.
 
 use std::path::Path;
 use std::process::Command;
@@ -338,4 +340,98 @@ async fn a_restarted_cache_serves_from_disk_and_refetches_a_bad_file() {
         b"d 2\n"
     );
     assert_eq!(std::fs::read(&bad).unwrap(), b"d 2\n");
+}
+
+/// A cache on its own runtime, so that stopping it (sending on the
+/// returned channel) also closes every connection it accepted.
+fn start_cache_thread(
+    upstream: &str,
+) -> (String, oneshot::Sender<()>, std::thread::JoinHandle<()>) {
+    let upstream = upstream.to_owned();
+    let (addr_tx, addr_rx) = std::sync::mpsc::channel();
+    let (stop_tx, stop_rx) = oneshot::channel::<()>();
+    let thread = std::thread::spawn(move || {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        rt.block_on(async move {
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            addr_tx
+                .send(format!("http://{}", listener.local_addr().unwrap()))
+                .unwrap();
+            let cache = scion_cache::Cache::new(&upstream, None).unwrap();
+            tokio::select! {
+                r = scion_cache::serve(listener, cache) => r.unwrap(),
+                _ = stop_rx => {}
+            }
+        });
+        drop(rt);
+    });
+    (addr_rx.recv().unwrap(), stop_tx, thread)
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn clone_and_land_through_daemon_cache_and_server() {
+    let seen = Seen::default();
+    let (server, _stop, _thread) = start_server(&seen);
+    let (cache, stop_cache, cache_thread) = start_cache_thread(&server);
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("daemon.sock");
+    let daemon = scion_daemon::new(&cache).unwrap();
+    tokio::spawn(scion_daemon::serve(
+        scion_daemon::bind(&socket).unwrap(),
+        daemon,
+    ));
+    let objects = format!("unix:{}", socket.display());
+    scn(dir.path(), &["init", &server, "mono"]);
+
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "wc", "--objects", &objects],
+    );
+    let wc = dir.path().join("wc");
+    std::fs::create_dir_all(wc.join("src")).unwrap();
+    std::fs::write(wc.join("src/lib.rs"), b"pub fn one() -> u8 {\n    1\n}\n").unwrap();
+    scn(&wc, &["add", "."]);
+    scn(&wc, &["commit", "-m", "one"]);
+    assert!(scn(&wc, &["land"]).starts_with("landed "));
+
+    scn(
+        dir.path(),
+        &["clone", &server, "mono", "node", "--objects", &objects],
+    );
+    scn(dir.path(), &["clone", &server, "mono", "direct"]);
+    let (node, direct) = (dir.path().join("node"), dir.path().join("direct"));
+    assert_eq!(scn(&node, &["log"]), scn(&direct, &["log"]));
+    assert_eq!(
+        std::fs::read(node.join("src/lib.rs")).unwrap(),
+        b"pub fn one() -> u8 {\n    1\n}\n"
+    );
+
+    // With the cache stopped the daemon names it, and never turns to the
+    // server instead.
+    stop_cache.send(()).unwrap();
+    cache_thread.join().unwrap();
+    seen.lock().unwrap().clear();
+    let out = Command::new(env!("CARGO_BIN_EXE_scn"))
+        .current_dir(dir.path())
+        .env("SCN_TOKEN", token())
+        .args(["clone", &server, "mono", "down", "--objects", &objects])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(!out.status.success(), "{stderr}");
+    assert!(
+        stderr.contains(&format!("upstream {cache} is unavailable")),
+        "{stderr}"
+    );
+    let reached: Vec<String> = seen
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|m| m.starts_with("/scion.v1.ObjectService/"))
+        .cloned()
+        .collect();
+    assert!(
+        reached.is_empty(),
+        "object requests reached the server: {reached:?}"
+    );
 }
